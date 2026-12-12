@@ -1,0 +1,161 @@
+/* Tiny schematic drawing kit: builds an SVG string from parts placed on a grid. */
+(function () {
+  const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  // Two-terminal symbols, drawn along the x axis and centred on 0,0.
+  // a / b = where the left and right leads meet the symbol; off = label distance.
+  const SYM = {
+    res: { a: -20, b: 20, off: 20,
+      d: '<path class="s" d="M-20,0 l3.3,-7 6.7,14 6.7,-14 6.7,14 6.7,-14 6.7,14 3.3,-7"/>' },
+    led: { a: -10, b: 8, off: 34,
+      d: '<polygon class="s led" points="-10,-10 -10,10 8,0"/><path class="s" d="M8,-10 V10"/>' +
+         '<path class="s thin" d="M0,-14 l7,-8 m-5,0 h5 v5 M9,-12 l7,-8 m-5,0 h5 v5"/>' },
+    bat: { a: -4, b: 4, off: 24,
+      d: '<path class="s" d="M-4,-14 V14"/><path class="s thick" d="M4,-7 V7"/>' },
+    cap: { a: -4, b: 4, off: 22,
+      d: '<path class="s" d="M-4,-12 V12 M4,-12 V12"/>' },
+    sw: { a: -14, b: 14, off: 24,
+      d: '<circle class="s hole" cx="-14" cy="0" r="3"/><circle class="s hole" cx="14" cy="0" r="3"/>' +
+         '<path class="s" d="M-11,-2 L12,-13"/>' },
+    btn: { a: -14, b: 14, off: 30,
+      d: '<circle class="s hole" cx="-14" cy="0" r="3"/><circle class="s hole" cx="14" cy="0" r="3"/>' +
+         '<path class="s" d="M-14,-9 H14 M0,-9 V-18 M-6,-18 H6"/>' },
+  };
+
+  function Sch(w, h, title) {
+    this.w = w; this.h = h; this.title = title || "Circuit schematic"; this.o = [];
+  }
+  const P = Sch.prototype;
+
+  P.add = function (s) { this.o.push(s); return this; };
+
+  P.wire = function (...pts) {
+    return this.add(`<polyline class="w" points="${pts.map((p) => p.join(",")).join(" ")}"/>`);
+  };
+
+  P.dot = function (...pts) {
+    pts.forEach(([x, y]) => this.add(`<circle class="dot" cx="${x}" cy="${y}" r="3.4"/>`));
+    return this;
+  };
+
+  P.text = function (x, y, t, anchor, cls) {
+    const lines = String(t).split("\n");
+    const body = lines.map((l, i) => `<tspan x="${x}" dy="${i ? 14 : 0}">${esc(l)}</tspan>`).join("");
+    return this.add(`<text x="${x}" y="${y}" text-anchor="${anchor || "middle"}" class="t ${cls || ""}">${body}</text>`);
+  };
+
+  /* part(type, x1,y1, x2,y2, label, {side, color})
+     For bat and led, (x1,y1) is the + / anode end. side: 1 = above/right, -1 = below/left. */
+  P.part = function (type, x1, y1, x2, y2, label, opt) {
+    opt = opt || {};
+    const s = SYM[type];
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const L = Math.hypot(x2 - x1, y2 - y1);
+    const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
+    const style = opt.color ? ` style="--led:${opt.color}"` : "";
+    this.add(
+      `<g transform="translate(${mx},${my}) rotate(${ang})"${style}>` +
+      `<path class="w" d="M${-L / 2},0 H${s.a} M${s.b},0 H${L / 2}"/>${s.d}</g>`
+    );
+    if (type === "bat") {
+      const ux = (x1 - x2) / L, uy = (y1 - y2) / L;
+      this.text(mx + ux * 16 + (uy ? -14 : 0), my + uy * 16 + (ux ? -12 : 4), "+", "middle", "plus");
+    }
+    if (label) {
+      const side = opt.side || 1;
+      const horiz = Math.abs(y2 - y1) < Math.abs(x2 - x1);
+      const n = String(label).split("\n").length;
+      if (horiz) {
+        const y = side > 0 ? my - s.off + 6 - (n - 1) * 14 : my + s.off + 6;
+        this.text(mx, y, label, "middle");
+      } else {
+        this.text(mx + side * s.off, my + 4 - (n - 1) * 7, label, side > 0 ? "start" : "end");
+      }
+    }
+    return this;
+  };
+
+  // NPN transistor centred at x,y. Returns terminal points.
+  P.npn = function (x, y, label) {
+    this.add(
+      `<g transform="translate(${x},${y})">` +
+      '<circle class="s" cx="0" cy="0" r="19"/>' +
+      '<path class="w" d="M-30,0 H-8 M10,-30 V-16 M10,30 V16"/>' +
+      '<path class="s thick" d="M-8,-11 V11"/>' +
+      '<path class="s" d="M-8,-5 L10,-16 M-8,5 L10,16"/>' +
+      '<polygon class="s solid" points="10,16 2,15.5 6,9"/></g>'
+    );
+    if (label) this.text(x + 26, y + 4, label, "start");
+    return { B: [x - 30, y], C: [x + 10, y - 30], E: [x + 10, y + 30] };
+  };
+
+  /* ic(x, y, w, name, leftPins, rightPins, {pitch, sub})
+     Pin entries look like "OUT|3" (label|pin number). Returns { NAME: [x,y] }. */
+  P.ic = function (x, y, w, name, left, right, opt) {
+    opt = opt || {};
+    const pitch = opt.pitch || 24;
+    const rows = Math.max(left.length, right.length, 1);
+    const h = pitch * (rows - 1) + 40;
+    const pins = {};
+    this.add(`<rect class="s chip" x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`);
+    const put = (list, isLeft) => list.forEach((p, i) => {
+      if (!p) return;
+      const [lab, num] = p.split("|");
+      const py = y + 20 + i * pitch;
+      const x0 = isLeft ? x - 14 : x + w + 14;
+      this.add(`<path class="w" d="M${x0},${py} H${isLeft ? x : x + w}"/>`);
+      this.text(isLeft ? x + 6 : x + w - 6, py + 4, lab, isLeft ? "start" : "end", "pin");
+      if (num) this.text(isLeft ? x - 5 : x + w + 5, py - 4, num, isLeft ? "end" : "start", "num");
+      pins[lab] = [x0, py];
+    });
+    put(left, true); put(right, false);
+    this.text(x + w / 2, y - 8, name, "middle", "chipname");
+    if (opt.sub) this.text(x + w / 2, y + h + 16, opt.sub, "middle", "note");
+    return pins;
+  };
+
+  // Logic gate: type = and | nand | or | not. Returns { a, b, out }.
+  P.gate = function (type, x, y, label) {
+    let body;
+    if (type === "or") body = `<path class="s chip" d="M0,-16 q20,0 34,16 q-14,16 -34,16 q8,-16 0,-32 z"/>`;
+    else if (type === "not") body = `<path class="s chip" d="M0,-14 L28,0 L0,14 z"/>`;
+    else body = `<path class="s chip" d="M0,-16 h16 a16,16 0 0 1 0,32 h-16 z"/>`;
+    const bubble = type === "nand" || type === "not";
+    const tip = type === "or" ? 34 : type === "not" ? 28 : 32;
+    const ins = type === "not"
+      ? '<path class="w" d="M-14,0 H0"/>'
+      : `<path class="w" d="M-14,-8 H${type === "or" ? 3 : 0} M-14,8 H${type === "or" ? 3 : 0}"/>`;
+    this.add(
+      `<g transform="translate(${x},${y})">${ins}${body}` +
+      (bubble ? `<circle class="s hole" cx="${tip + 4}" cy="0" r="4"/>` : "") +
+      `<path class="w" d="M${tip + (bubble ? 8 : 0)},0 H54"/></g>`
+    );
+    if (label) this.text(x + 16, y + 34, label, "middle", "note");
+    return type === "not"
+      ? { a: [x - 14, y], out: [x + 54, y] }
+      : { a: [x - 14, y - 8], b: [x - 14, y + 8], out: [x + 54, y] };
+  };
+
+  P.gnd = function (x, y) {
+    return this.add(`<path class="w" d="M${x},${y} v10 m-11,0 h22 m-18,5 h14 m-10,5 h6"/>`);
+  };
+
+  P.vcc = function (x, y, label) {
+    this.add(`<path class="w" d="M${x},${y} v-10 m-9,0 h18"/>`);
+    return this.text(x, y - 16, label || "+5 V", "middle", "rail");
+  };
+
+  // Open terminal with a label (for measurement points).
+  P.term = function (x, y, label, anchor) {
+    this.add(`<circle class="s hole" cx="${x}" cy="${y}" r="4"/>`);
+    const dx = anchor === "end" ? -10 : 10;
+    return this.text(x + dx, y + 4, label, anchor || "start", "rail");
+  };
+
+  P.svg = function () {
+    return `<svg class="sch" viewBox="0 0 ${this.w} ${this.h}" role="img" aria-label="${esc(this.title)}" ` +
+      `style="max-width:${Math.round(this.w * 1.25)}px">${this.o.join("")}</svg>`;
+  };
+
+  window.Sch = Sch;
+})();

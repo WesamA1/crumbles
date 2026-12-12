@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CRUMB basics · Crumbles</title>
+  <link rel="icon" href="assets/ieee-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-head">
+    <a class="brand" href="index.html">
+      <img src="assets/ieee-logo.png" alt="IEEE student branch logo" width="44" height="44">
+      <span>Crumbles</span>
+    </a>
+    <nav>
+      <a href="index.html">Projects</a>
+      <a href="index.html#club">Club projects</a>
+      <a href="guide.html" aria-current="page">CRUMB basics</a>
+    </nav>
+  </header>
+
+  <main class="project guide">
+    <header class="p-head">
+      <h1>CRUMB basics</h1>
+      <p class="lede">Ten minutes on how the simulator and a breadboard work, so the projects make sense from step one.</p>
+    </header>
+
+    <div class="p-body">
+      <article>
+        <section class="block">
+          <h2>What CRUMB is</h2>
+          <p>CRUMB Circuit Simulator is a 3D electronics workbench sold on Steam. You place real-looking parts on a breadboard, wire them up, and press run. The circuit behaves as it would on a real bench, including parts failing if you overload them, but nothing costs money to replace.</p>
+        </section>
+
+        <section class="block">
+          <h2>How a breadboard is connected</h2>
+          <p>A breadboard lets you join parts without soldering. The holes are linked underneath in a fixed pattern:</p>
+          <figure class="board">
+            <svg class="sch bb" viewBox="0 0 520 244" role="img" aria-label="Breadboard connection pattern" style="max-width:650px">
+              <rect class="bb-body" x="10" y="10" width="500" height="224" rx="10"/>
+              <path class="bb-rail plus" d="M40,32 H480 M40,212 H480"/>
+              <path class="bb-rail minus" d="M40,50 H480 M40,194 H480"/>
+              <g class="bb-rows">
+                <path d="M60,72 V108 M90,72 V108 M120,72 V108 M150,72 V108 M180,72 V108 M210,72 V108 M240,72 V108 M270,72 V108 M300,72 V108 M330,72 V108 M360,72 V108 M390,72 V108 M420,72 V108 M450,72 V108"/>
+                <path d="M60,134 V170 M90,134 V170 M120,134 V170 M150,134 V170 M180,134 V170 M210,134 V170 M240,134 V170 M270,134 V170 M300,134 V170 M330,134 V170 M360,134 V170 M390,134 V170 M420,134 V170 M450,134 V170"/>
+              </g>
+              <text class="t rail" x="24" y="36" text-anchor="middle">+</text>
+              <text class="t rail" x="24" y="54" text-anchor="middle">−</text>
+              <text class="t" x="260" y="125" text-anchor="middle">centre gap: the two halves are not connected</text>
+            </svg>
+            <figcaption>Gold and blue lines show which holes are joined. Rails run the length of the board; rows run across each half.</figcaption>
+          </figure>
+          <ul class="learn">
+            <li><b>Power rails</b> are the long lines along the edges. Connect the battery here once, and every part can reach + and −.</li>
+            <li><b>Rows</b> are the short groups of five holes. Everything in one row is joined, so two legs in the same row are connected.</li>
+            <li><b>The centre gap</b> separates the two halves. Chips sit across it so each pin gets its own row.</li>
+            <li>A part's two legs must go in <b>different</b> rows. Both in one row means it is shorted out and does nothing.</li>
+          </ul>
+        </section>
+
+        <section class="block">
+          <h2>Finding your way around</h2>
+          <ol class="steps plain">
+            <li><span class="step-n">1</span><span><b>Start a new circuit</b> from the home screen and add a breadboard.</span></li>
+            <li><span class="step-n">2</span><span><b>Add parts</b> from the component toolbox: drag one into the 3D view, or double-click it. Parts are grouped by type, such as Power, Passive, Semiconductor and Integrated Circuits.</span></li>
+            <li><span class="step-n">3</span><span><b>Snap legs into holes</b> by moving the part over the breadboard. Rotate it if the legs need to point the other way.</span></li>
+            <li><span class="step-n">4</span><span><b>Add wires</b> with the jumper wire: click one hole or terminal, then click where it should end.</span></li>
+            <li><span class="step-n">5</span><span><b>Set values</b> by selecting a part and editing it in the Inspector. You can type values such as <code>470</code>, <code>4.7k</code> or <code>10u</code>.</span></li>
+            <li><span class="step-n">6</span><span><b>Run the simulation.</b> Pause or reset it when you want to change the wiring.</span></li>
+          </ol>
+        </section>
+
+        <section class="block">
+          <h2>Seeing what the circuit is doing</h2>
+          <ul class="learn">
+            <li><b>Voltage and current views</b> colour the wires so you can see where current is flowing and how much.</li>
+            <li><b>Multimeter</b>: set the dial to DCV for voltage. Put the COM lead on the − rail and the other lead on the point you want to measure.</li>
+            <li><b>Scope</b>: shows voltage changing over time. Use it for anything that blinks, charges or pulses. It can show up to four signals at once.</li>
+            <li><b>Failed parts</b> get a red outline. That usually means too much current: look for a missing resistor, then reset the failure.</li>
+          </ul>
+        </section>
+
+        <section class="block">
+          <h2>Reading the schematics on this site</h2>
+          <p>Each project has a schematic: a map of what connects to what, not a picture of where parts sit on the board. Lines are wires. A dot where lines meet means they are joined; lines that cross without a dot are not. Small numbers beside a chip are its pin numbers, counted from the notch.</p>
+          <p>Power is drawn as a battery symbol. The longer plate, marked +, is positive. Logic chips need 5 V instead of 9 V: use a DC supply set to 5 V, or a 9 V battery feeding a 5 V voltage regulator.</p>
+        </section>
+
+        <section class="block">
+          <h2>Good habits</h2>
+          <ul class="next">
+            <li>Wire power and ground first, then add parts one at a time.</li>
+            <li>Predict what will happen before you press run. Being wrong is where the learning is.</li>
+            <li>When something fails, change one thing at a time.</li>
+            <li>Save each finished project so you can build on it later. Projects 7 and 10 reuse earlier builds.</li>
+          </ul>
+        </section>
+      </article>
+
+      <aside>
+        <div class="side-card">
+          <h2>Symbols</h2>
+          <ul class="parts">
+            <li>Zigzag: resistor</li>
+            <li>Triangle with bar and arrows: LED</li>
+            <li>Long and short plates: battery</li>
+            <li>Two equal plates: capacitor</li>
+            <li>Two circles with a bar: push-button</li>
+            <li>Circle with three leads: transistor</li>
+            <li>Box with labelled pins: chip</li>
+            <li>Three stacked bars: ground (−)</li>
+          </ul>
+        </div>
+        <a class="btn" href="project.html?id=led-resistor">Start project 01 →</a>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-foot">
+    <p>Crumbles is a student project. It is not affiliated with or endorsed by the makers of CRUMB Circuit Simulator.</p>
+    <p>Part names and menus can differ between CRUMB versions. If a part is named differently, search the toolbox for its type.</p>
+  </footer>
+</body>
+</html>

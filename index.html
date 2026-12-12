@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crumbles · Electronics projects for CRUMB</title>
+  <meta name="description" content="Learn electronics by building real circuits in the CRUMB Circuit Simulator. Twelve guided projects from your first LED to an Arduino.">
+  <link rel="icon" href="assets/ieee-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-head">
+    <a class="brand" href="index.html">
+      <img src="assets/ieee-logo.png" alt="IEEE student branch logo" width="44" height="44">
+      <span>Crumbles</span>
+    </a>
+    <nav>
+      <a href="index.html" aria-current="page">Projects</a>
+      <a href="index.html#club">Club projects</a>
+      <a href="guide.html">CRUMB basics</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Electronics, one breadboard at a time</p>
+        <h1>Learn circuits by building them in <em>CRUMB</em>.</h1>
+        <p class="lede">Twelve guided projects that take you from lighting your first LED to programming an Arduino. No parts to buy and nothing to burn out: every build runs in the CRUMB Circuit Simulator.</p>
+        <div class="hero-actions">
+          <a class="btn" id="continue" href="#course">Start with project 01 →</a>
+          <a class="btn ghost" href="guide.html">New to CRUMB?</a>
+        </div>
+        <div class="progress" aria-live="polite">
+          <div class="progress-bar"><div id="progress-fill"></div></div>
+          <span id="progress-text"></span>
+        </div>
+      </div>
+      <img class="hero-logo" src="assets/ieee-logo.png" alt="" width="360" height="360">
+    </section>
+
+    <div class="toolbar">
+      <h2 class="toolbar-title">The course</h2>
+      <div id="filters" class="filters" role="group" aria-label="Filter by difficulty"></div>
+    </div>
+
+    <div id="course"></div>
+
+    <section class="level club" id="club">
+      <header class="level-head">
+        <h2>Club projects</h2>
+        <span class="level-count">Designed by our members</span>
+      </header>
+      <div class="grid" id="club-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <p>Crumbles is a student project. It is not affiliated with or endorsed by the makers of CRUMB Circuit Simulator.</p>
+    <p>Part names and menus can differ between CRUMB versions. If a part is named differently, search the toolbox for its type.</p>
+  </footer>
+
+  <script src="js/schematic.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/club-projects.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
