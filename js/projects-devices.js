@@ -22,7 +22,7 @@ window.PROJECTS.push(
       eq: "I = (V<sub>S</sub> − V<sub>D</sub>) ÷ R &nbsp;·&nbsp; r<sub>f</sub> = ΔV<sub>D</sub> ÷ ΔI",
       note: "Take the slope between two points where the diode is clearly on.",
     },
-    parts: ["Adjustable DC supply (0 to 5 V)", "Diode", "Resistor, 470 Ω", "Scope (used as a voltmeter)"],
+    parts: ["Adjustable DC supply (0 to 5 V)", "Diode", "Resistor, 470 Ω", "Multimeter (or the scope)"],
     draw(s) {
       s.part("bat", 80, 60, 80, 200, "0–5 V", { side: -1 });
       s.part("res", 80, 60, 260, 60, "R 470 Ω");
@@ -135,7 +135,7 @@ window.PROJECTS.push(
       eq: "I<sub>S</sub> = (9 − 5.1) ÷ 220 ≈ 17.7 mA &nbsp;·&nbsp; I<sub>Z</sub> = I<sub>S</sub> − I<sub>load</sub>",
       note: "Regulation holds while I<sub>load</sub> stays below I<sub>S</sub>: here, loads above about 290 Ω.",
     },
-    parts: ["DC power supply, set to 9 V", "Zener diode (set its voltage to 5.1 V)", "Resistor, 220 Ω", "Load resistors: 1 kΩ, 470 Ω, 220 Ω", "Scope (used as a voltmeter)"],
+    parts: ["9 V supply (battery, or DC supply set to 9 V)", "Zener diode (set its voltage to 5.1 V)", "Resistor, 220 Ω", "Load resistors: 1 kΩ, 470 Ω, 220 Ω", "Multimeter (or the scope)"],
     draw(s) {
       s.part("bat", 80, 60, 80, 220, "9 V", { side: -1 });
       s.part("res", 80, 60, 240, 60, "RS 220 Ω");
@@ -193,7 +193,7 @@ window.PROJECTS.push(
       eq: "OR: Y ≈ V<sub>high</sub> − 0.7 V &nbsp;·&nbsp; AND: Y ≈ V<sub>low</sub> + 0.7 V",
       note: "With 5 V logic: an OR output of about 4.3 V for HIGH, an AND output of about 0.7 V for LOW.",
     },
-    parts: ["5 V supply", "Silicon diode × 4", "Resistor, 1 kΩ × 2", "Slide switch × 2 (or jumper wires)", "Scope (used as a voltmeter)"],
+    parts: ["5 V supply", "Silicon diode × 4", "Resistor, 1 kΩ × 2", "Slide switch × 2 (or jumper wires)", "Multimeter (or the scope)"],
     draw(s) {
       s.text(150, 28, "OR", "middle", "rail");
       s.part("diode", 70, 70, 210, 70, "D1");
@@ -259,7 +259,7 @@ window.PROJECTS.push(
       eq: "I<sub>B</sub> = (V<sub>in</sub> − V<sub>BE</sub>) ÷ R<sub>B</sub> &nbsp;·&nbsp; I<sub>C</sub> = (9 − V<sub>C</sub>) ÷ R<sub>C</sub> &nbsp;·&nbsp; β = I<sub>C</sub> ÷ I<sub>B</sub>",
       note: "β is only meaningful in the active region.",
     },
-    parts: ["DC power supply, set to 9 V", "NPN transistor", "Resistor, 47 kΩ (base)", "Resistor, 1 kΩ (collector)", "Potentiometer, 10 kΩ", "Scope (used as a voltmeter)"],
+    parts: ["9 V supply (battery, or DC supply set to 9 V)", "NPN transistor", "Resistor, 47 kΩ (base)", "Resistor, 1 kΩ (collector)", "Potentiometer, 10 kΩ", "Multimeter (or the scope)"],
     draw(s) {
       s.vcc(120, 100, "+9 V");
       s.part("pot", 120, 100, 120, 260, "10 kΩ\npot", { side: -1 }).gnd(120, 260);
@@ -318,7 +318,7 @@ window.PROJECTS.push(
       eq: "V<sub>B</sub> ≈ 9 × 10 ÷ 57 ≈ 1.6 V &nbsp;·&nbsp; I<sub>C</sub> ≈ (V<sub>B</sub> − 0.7) ÷ R<sub>E</sub> ≈ 1.9 mA &nbsp;·&nbsp; Gain ≈ −R<sub>C</sub> ÷ R<sub>E</sub> ≈ −4.7",
       note: "The collector should rest near 4.9 V, about the middle of the supply.",
     },
-    parts: ["DC power supply, set to 9 V", "NPN transistor", "Resistors: 47 kΩ, 10 kΩ, 2.2 kΩ, 470 Ω", "Capacitor, 1 µF", "Signal generator", "Oscilloscope"],
+    parts: ["9 V supply (battery, or DC supply set to 9 V)", "NPN transistor", "Resistors: 47 kΩ, 10 kΩ, 2.2 kΩ, 470 Ω", "Capacitor, 1 µF", "Signal generator", "Oscilloscope"],
     draw(s) {
       s.wire([250, 50], [350, 50]).vcc(300, 50, "+9 V").dot([300, 50]);
       s.part("res", 250, 50, 250, 190, "R1\n47 kΩ", { side: -1 });
@@ -378,7 +378,7 @@ window.PROJECTS.push(
       eq: "Off: V<sub>GS</sub> &lt; V<sub>T</sub> &nbsp;·&nbsp; On: R<sub>on</sub> ≈ V<sub>DS</sub> ÷ I<sub>D</sub>",
       note: "For small N-channel MOSFETs, V<sub>T</sub> is typically between 1 and 3 V.",
     },
-    parts: ["5 V supply", "N-channel MOSFET", "LED", "Resistor, 220 Ω", "Potentiometer, 10 kΩ", "Scope (used as a voltmeter)"],
+    parts: ["5 V supply", "N-channel MOSFET", "LED", "Resistor, 220 Ω", "Potentiometer, 10 kΩ", "Multimeter (or the scope)"],
     draw(s) {
       s.vcc(140, 120);
       s.part("pot", 140, 120, 140, 280, "10 kΩ\npot", { side: -1 }).gnd(140, 280);
@@ -497,7 +497,7 @@ window.PROJECTS.push(
       eq: "Switching point ≈ V<sub>DD</sub> ÷ 2 (for matched transistors)",
       note: "Supply current peaks at the switching point and is close to zero either side.",
     },
-    parts: ["5 V supply", "N-channel MOSFET", "P-channel MOSFET", "Potentiometer, 10 kΩ", "Scope (used as a voltmeter)"],
+    parts: ["5 V supply", "N-channel MOSFET", "P-channel MOSFET", "Potentiometer, 10 kΩ", "Multimeter (or the scope)"],
     draw(s) {
       s.vcc(330, 40);
       const p = s.mos("p", 320, 90, "PMOS");

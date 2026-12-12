@@ -25,7 +25,7 @@ window.PROJECTS = [
       eq: "R = (V<sub>supply</sub> − V<sub>LED</sub>) ÷ I",
       note: "(9 V − 2 V) ÷ 0.015 A ≈ 470 Ω. That is the resistor we use.",
     },
-    parts: ["DC power supply, set to 9 V", "Resistor, 470 Ω", "LED (red)", "Breadboard and jumper wires"],
+    parts: ["9 V supply (battery, or DC supply set to 9 V)", "Resistor, 470 Ω", "LED (red)", "Breadboard and jumper wires"],
     draw(s) {
       s.part("bat", 70, 60, 70, 180, "9 V", { side: -1 });
       s.part("res", 70, 60, 360, 60, "R1\n470 Ω");
@@ -79,7 +79,7 @@ window.PROJECTS = [
       eq: "Series: R<sub>total</sub> = R1 + R2 &nbsp;·&nbsp; Parallel: 1/R<sub>total</sub> = 1/R1 + 1/R2",
       note: "Series adds resistance. Parallel adds paths, so total resistance drops.",
     },
-    parts: ["DC power supply, set to 9 V", "Resistor, 470 Ω × 2", "LED × 2", "Breadboard and jumper wires"],
+    parts: ["9 V supply (battery, or DC supply set to 9 V)", "Resistor, 470 Ω × 2", "LED × 2", "Breadboard and jumper wires"],
     draw(s) {
       s.text(150, 28, "SERIES", "middle", "rail");
       s.part("bat", 50, 60, 50, 200, "9 V", { side: -1 });
@@ -145,7 +145,7 @@ window.PROJECTS = [
       eq: "Open switch: I = 0 &nbsp;·&nbsp; Closed switch: I = (9 V − 2 V) ÷ 470 Ω ≈ 15 mA",
       note: "A closed switch is close to 0 Ω, so it barely changes the maths.",
     },
-    parts: ["DC power supply, set to 9 V", "Tactile push-button", "Resistor, 470 Ω", "LED", "Breadboard and jumper wires"],
+    parts: ["9 V supply (battery, or DC supply set to 9 V)", "Tactile push-button", "Resistor, 470 Ω", "LED", "Breadboard and jumper wires"],
     draw(s) {
       s.part("bat", 70, 60, 70, 180, "9 V", { side: -1 });
       s.part("btn", 70, 60, 200, 60, "S1");
@@ -199,7 +199,7 @@ window.PROJECTS = [
       eq: "V<sub>out</sub> = V<sub>in</sub> × R2 ÷ (R1 + R2)",
       note: "With R1 = R2 = 10 kΩ, V<sub>out</sub> = 9 V × ½ = 4.5 V.",
     },
-    parts: ["DC power supply, set to 9 V", "Resistor, 10 kΩ × 2", "Potentiometer, 10 kΩ", "Scope (used as a voltmeter)", "Breadboard and jumper wires"],
+    parts: ["9 V supply (battery, or DC supply set to 9 V)", "Resistor, 10 kΩ × 2", "Potentiometer, 10 kΩ", "Multimeter (or the scope)", "Breadboard and jumper wires"],
     draw(s) {
       s.part("bat", 70, 50, 70, 210, "9 V", { side: -1 });
       s.wire([70, 50], [240, 50]).wire([70, 210], [240, 210]);
@@ -258,7 +258,7 @@ window.PROJECTS = [
       eq: "I<sub>B</sub> = (9 V − 0.7 V) ÷ 10 kΩ ≈ 0.83 mA &nbsp;·&nbsp; I<sub>C</sub> ≤ h<sub>FE</sub> × I<sub>B</sub>",
       note: "The base-emitter junction drops about 0.7 V when it is conducting.",
     },
-    parts: ["DC power supply, set to 9 V", "NPN transistor (e.g. 2N2222 or BC547)", "Resistor, 10 kΩ", "Resistor, 470 Ω", "LED", "Tactile push-button"],
+    parts: ["9 V supply (battery, or DC supply set to 9 V)", "NPN transistor (e.g. 2N2222 or BC547)", "Resistor, 10 kΩ", "Resistor, 470 Ω", "LED", "Tactile push-button"],
     draw(s) {
       s.part("bat", 60, 50, 60, 250, "9 V", { side: -1 });
       s.wire([60, 50], [400, 50]).wire([60, 250], [400, 250]);
@@ -319,7 +319,7 @@ window.PROJECTS = [
       eq: "τ = R × C &nbsp;·&nbsp; V(t) = V<sub>s</sub> × (1 − e<sup>−t/RC</sup>)",
       note: "1 kΩ × 1000 µF = 1 second. After 1 s the capacitor is at about 5.7 V.",
     },
-    parts: ["DC power supply, set to 9 V", "Capacitor, 1000 µF", "Resistor, 1 kΩ × 2", "LED", "Tactile push-button × 2", "Oscilloscope"],
+    parts: ["9 V supply (battery, or DC supply set to 9 V)", "Capacitor, 1000 µF", "Resistor, 1 kΩ × 2", "LED", "Tactile push-button × 2", "Oscilloscope"],
     draw(s) {
       s.part("bat", 60, 60, 60, 240, "9 V", { side: -1 });
       s.part("btn", 60, 60, 170, 60, "S1 charge");
@@ -376,7 +376,7 @@ window.PROJECTS = [
       eq: "f = 1.44 ÷ ((R1 + 2 × R2) × C)",
       note: "1.44 ÷ ((10 kΩ + 94 kΩ) × 10 µF) ≈ 1.4 blinks per second.",
     },
-    parts: ["DC power supply, set to 9 V", "555 timer IC", "Resistor, 10 kΩ", "Resistor, 47 kΩ", "Resistor, 470 Ω", "Capacitor, 10 µF", "LED"],
+    parts: ["9 V supply (battery, or DC supply set to 9 V)", "555 timer IC", "Resistor, 10 kΩ", "Resistor, 47 kΩ", "Resistor, 470 Ω", "Capacitor, 10 µF", "LED"],
     draw(s) {
       s.part("bat", 60, 40, 60, 300, "9 V", { side: -1 });
       s.wire([60, 40], [410, 40]).wire([60, 300], [520, 300]);
@@ -719,7 +719,7 @@ window.PROJECTS = [
       eq: "R = (5 V − 2 V) ÷ 0.014 A ≈ 220 Ω per LED",
       note: "Keep each pin under 20 mA. Never connect an LED to a pin without a resistor.",
     },
-    parts: ["Arduino Nano", "DC power supply, set to 9 V", "Resistor, 220 Ω × 3", "LED: red, yellow, green"],
+    parts: ["Arduino Nano", "9 V supply (battery, or DC supply set to 9 V)", "Resistor, 220 Ω × 3", "LED: red, yellow, green"],
     draw(s) {
       const u = s.ic(210, 60, 130, "Arduino Nano", ["VIN", "GND"], ["D2", "D3", "D4"], { pitch: 40 });
       s.part("bat", 90, 80, 90, 200, "9 V", { side: -1 });

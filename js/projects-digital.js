@@ -143,7 +143,7 @@ window.PROJECTS.push(
       eq: "f<sub>Q</sub> = f<sub>clock</sub> ÷ 2",
       note: "Each extra flip-flop in the chain halves the frequency again.",
     },
-    parts: ["DC power supply, set to 5 V", "D flip-flop register IC, 74HC273", "NOT gate (inverter) IC", "Clock: signal generator square wave, or a 555 blinker", "LED × 2", "Resistor, 470 Ω × 2", "Scope"],
+    parts: ["5 V supply", "D flip-flop register IC, 74HC273", "NOT gate (inverter) IC", "Clock: signal generator square wave, or a 555 blinker", "LED × 2", "Resistor, 470 Ω × 2", "Scope"],
     draw(s) {
       const u = s.ic(230, 90, 110, "74HC273 (one of 8)", ["D|3", "CLK|11"], ["Q|2"], { pitch: 40 });
       const n = s.gate("not", 120, 110);
@@ -204,7 +204,7 @@ window.PROJECTS.push(
       eq: "Rising edge: now == HIGH and before == LOW",
       note: "A real button bounces for a few milliseconds. The short delay ignores the bounce.",
     },
-    parts: ["Arduino Nano", "DC power supply, set to 9 V", "Tactile push-button", "Resistor, 10 kΩ", "LED", "Resistor, 220 Ω"],
+    parts: ["Arduino Nano", "9 V supply (battery, or DC supply set to 9 V)", "Tactile push-button", "Resistor, 10 kΩ", "LED", "Resistor, 220 Ω"],
     draw(s) {
       const u = s.ic(240, 70, 130, "Arduino Nano", ["5V", "D2", "GND"], ["D8"], { pitch: 50 });
       s.part("btn", 100, 90, 200, 90, "S1");
@@ -288,7 +288,7 @@ void loop() {
       eq: "ADC reading = V<sub>in</sub> ÷ 5 V × 1023 &nbsp;·&nbsp; average out = duty × 5 V",
       note: "analogWrite() takes 0 to 255, so the sketch divides the reading by 4.",
     },
-    parts: ["Arduino Nano", "DC power supply, set to 9 V", "Potentiometer, 10 kΩ", "LED", "Resistor, 220 Ω", "Oscilloscope"],
+    parts: ["Arduino Nano", "9 V supply (battery, or DC supply set to 9 V)", "Potentiometer, 10 kΩ", "LED", "Resistor, 220 Ω", "Oscilloscope"],
     draw(s) {
       const u = s.ic(240, 70, 130, "Arduino Nano", ["5V", "A0", "GND"], ["D9"], { pitch: 50 });
       s.part("pot", 110, 60, 110, 220, "10 kΩ\npot", { side: -1 });
