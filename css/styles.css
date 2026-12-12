@@ -88,7 +88,7 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 20px 64px; }
 .chip-btn:hover { color: var(--text); border-color: var(--muted); }
 .chip-btn[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #17130a; }
 
-.level { margin: 28px 0 44px; scroll-margin-top: 90px; }
+.level { margin: 28px 0 44px; scroll-margin-top: calc(var(--head-h, 65px) + 96px); }
 .level-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
 .level-head h2 { font: 700 1.15rem var(--display); margin: 0; padding-left: 14px; border-left: 4px solid var(--accent); }
 .level-count { color: var(--muted); font: .8rem var(--mono); }
@@ -118,7 +118,7 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 20px 64px; }
 .empty p { margin: 0 auto; max-width: 56ch; }
 
 /* units and class tags */
-.class-filters { margin: -4px 0 8px; }
+.class-filters { margin: 0; }
 .class-filters .chip-btn[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); }
 .level.unit .level-head h2 { border-left-color: var(--gold); font-size: 1.3rem; }
 .unit-blurb { color: var(--muted); margin: -6px 0 16px; max-width: 70ch; }
@@ -138,7 +138,7 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 20px 64px; }
 .p-head .lede { margin: 0; }
 
 .p-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 40px; align-items: start; }
-.p-body aside { position: sticky; top: 90px; display: grid; gap: 12px; }
+.p-body aside { display: grid; gap: 12px; }
 .block { margin-bottom: 38px; }
 .block h2 { font: 700 1.3rem var(--display); letter-spacing: -.01em; margin: 0 0 12px; }
 .block p { margin: 0 0 12px; max-width: 70ch; }
@@ -240,7 +240,68 @@ aside > .btn { text-align: center; }
 .pager small { display: block; font: .75rem var(--mono); color: var(--muted); margin-bottom: 4px; }
 .pager .right { text-align: right; }
 
+/* ── course flow: class path, unit map, unit strip, builds-on links ── */
+.path-pick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 20px; }
+.path-label { font: 500 .75rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+.unit-map {
+  position: sticky; top: var(--head-h, 65px); z-index: 9;
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  margin: 0 -20px 8px; padding: 10px 20px;
+  background: rgba(15, 17, 19, .94); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line);
+}
+.unit-map::-webkit-scrollbar { display: none; }
+.unit-pill {
+  flex: 1 0 112px; display: grid; gap: 5px; padding: 8px 10px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel);
+  color: var(--text); text-decoration: none; transition: border-color .15s;
+}
+.unit-pill:hover { border-color: var(--muted); }
+.unit-pill[aria-current="true"] { border-color: var(--gold); background: rgba(240, 176, 20, .08); }
+.unit-pill-top { display: flex; align-items: baseline; gap: 7px; font: 600 .86rem var(--body); white-space: nowrap; }
+.unit-pill-top b { font: 500 .8rem var(--mono); color: var(--gold); }
+.unit-pill-bar { height: 4px; border-radius: 99px; background: var(--panel-2); overflow: hidden; }
+.unit-pill-bar i { display: block; height: 100%; background: var(--green); border-radius: 99px; transition: width .3s; }
+.unit-pill-count { font: .7rem var(--mono); color: var(--muted); white-space: nowrap; }
+.unit-pill.is-done .unit-pill-count { color: var(--green); }
+.unit-pill.is-empty { opacity: .4; pointer-events: none; }
+.unit-no { font: 500 1em var(--mono); color: var(--gold); margin-right: .55em; }
+
+.unit-strip { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: -6px 0 22px; font: .8rem var(--mono); color: var(--muted); }
+.unit-strip-name { color: var(--gold); text-decoration: none; font-weight: 500; }
+.unit-strip-name:hover { text-decoration: underline; }
+.unit-dots { display: flex; gap: 7px; align-items: center; }
+.unit-dots a { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--muted); display: block; }
+.unit-dots a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.unit-dots a:hover { border-color: var(--text); }
+.unit-dots a.is-done { background: var(--green); border-color: var(--green); }
+.unit-dots a[aria-current] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--gold); }
+
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.block .flow { margin-top: 0; }
+.flow-label { font: 500 .75rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+.flow-link { display: inline-flex; align-items: baseline; gap: 8px; padding: 7px 13px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--text); text-decoration: none; font-size: .92rem; }
+.flow-link b { font: 500 .8rem var(--mono); color: var(--gold); }
+.flow-link:hover { border-color: var(--gold); }
+.flow-link.is-done span { color: var(--green); }
+
+/* build area: steps on the left, schematic pinned on the right */
+.build { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; padding-top: 30px; border-top: 1px solid var(--line); }
+.build.no-fig { grid-template-columns: minmax(0, 760px); }
+.build-fig { position: sticky; top: calc(var(--head-h, 65px) + 16px); }
+.build-fig .block { margin-bottom: 0; }
+.steps-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+.steps-head h2 { margin: 0; }
+#step-count { font: .8rem var(--mono); color: var(--muted); }
+#step-count.is-done { color: var(--green); }
+.link-btn { margin-left: auto; background: none; border: 0; padding: 0; color: var(--muted); font: .8rem var(--mono); text-decoration: underline; cursor: pointer; }
+.link-btn:hover { color: var(--text); }
+.done-wrap { display: grid; gap: 8px; margin-bottom: 38px; }
+.p-after { max-width: 760px; padding-top: 30px; border-top: 1px solid var(--line); }
+
 @media (max-width: 980px) {
+  .build { grid-template-columns: minmax(0, 1fr); }
+  .build-fig { position: static; order: -1; }
   .p-body { grid-template-columns: minmax(0, 1fr); }
   .p-body aside { position: static; order: -1; }
 }

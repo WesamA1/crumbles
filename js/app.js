@@ -12,12 +12,29 @@
     const at = ordered.findIndex((x) => x.id === p.after);
     ordered.splice(at < 0 ? ordered.length : at + 1, 0, p);
   });
-  const COURSE = ordered.map((p, i) => ({ classes: [], ...p, num: i + 1, club: false }));
+  const perUnit = {};
+  const COURSE = ordered.map((p, i) => {
+    const u = unitIndex(p);
+    perUnit[u] = (perUnit[u] || 0) + 1;
+    // no = unit.position, e.g. "3.4": stable when projects are added to other units
+    return { classes: [], ...p, num: i + 1, unitNo: u + 1, no: UNITS.length ? `${u + 1}.${perUnit[u]}` : String(i + 1), club: false };
+  });
+  const BUILDS = window.BUILDS_ON || {};
+  const byId = (id) => COURSE.find((p) => p.id === id);
   const CLASSES = window.CLASSES || [];
   const CLUB = (window.CLUB_PROJECTS || []).map((p) => ({ level: "Beginner", ...p, club: true }));
   const ALL = COURSE.concat(CLUB);
   const LEVELS = ["Beginner", "Intermediate", "Advanced"];
-  const KEY = "crumbles-done";
+  const KEY = "crumbles-done", CLASS_KEY = "crumbles-class", STEP_KEY = "crumbles-steps";
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  };
+  const headH = () => {
+    const h = document.querySelector(".site-head");
+    if (h) document.documentElement.style.setProperty("--head-h", h.offsetHeight + "px");
+  };
+  headH(); window.addEventListener("resize", headH);
 
   const $ = (sel, root) => (root || document).querySelector(sel);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -45,7 +62,7 @@
     return `
       <a class="card ${levelClass(p.level)} ${isDone ? "is-done" : ""}" href="project.html?id=${encodeURIComponent(p.id)}">
         <div class="card-top">
-          <span class="card-num">${p.club ? "CLUB" : pad(p.num)}</span>
+          <span class="card-num">${p.club ? "CLUB" : p.no}</span>
           <span class="badge">${esc(p.level)}</span>
           ${isDone ? '<span class="tick" title="Completed">✓ Done</span>' : ""}
         </div>
@@ -62,20 +79,40 @@
   function renderHome() {
     const root = $("#course");
     if (!root) return;
-    let filter = "All", cls = "All";
+    const used = CLASSES.filter((c) => COURSE.some((p) => (p.classes || []).includes(c)));
+    const want = new URLSearchParams(location.search).get("class");
+    let filter = "All";
+    let cls = used.includes(want) ? want : store.get(CLASS_KEY, "All");
+    if (cls !== "All" && !used.includes(cls)) cls = "All";
+    store.set(CLASS_KEY, cls);
 
     const draw = () => {
-      const show = (p) => (filter === "All" || p.level === filter) && (cls === "All" || (p.classes || []).includes(cls));
+      const inPath = (p) => cls === "All" || (p.classes || []).includes(cls);
+      const show = (p) => inPath(p) && (filter === "All" || p.level === filter);
       const groups = UNITS.length ? UNITS : [{ id: undefined, title: "Projects" }];
-      const html = groups.map((u) => {
-        const all = COURSE.filter((p) => !UNITS.length || p.unit === u.id);
+
+      // unit map: one pill per unit, with progress along the chosen path
+      $("#unit-map").innerHTML = !UNITS.length ? "" : UNITS.map((u, i) => {
+        const all = COURSE.filter((p) => p.unit === u.id && inPath(p));
+        const n = all.filter((p) => done.has(p.id)).length;
+        const state = !all.length ? "is-empty" : n === all.length ? "is-done" : "";
+        return `
+          <a class="unit-pill ${state}" href="#unit-${u.id}" data-u="${u.id}" ${all.length ? "" : 'tabindex="-1" aria-disabled="true"'}>
+            <span class="unit-pill-top"><b>${i + 1}</b><span>${esc(u.short || u.title)}</span></span>
+            <span class="unit-pill-bar"><i style="width:${all.length ? (n / all.length) * 100 : 0}%"></i></span>
+            <span class="unit-pill-count">${all.length ? `${n} of ${all.length}${n === all.length ? " ✓" : ""}` : "not in path"}</span>
+          </a>`;
+      }).join("");
+
+      const html = groups.map((u, i) => {
+        const all = COURSE.filter((p) => (!UNITS.length || p.unit === u.id) && inPath(p));
         const list = all.filter(show);
         if (!list.length) return "";
         const n = all.filter((p) => done.has(p.id)).length;
         return `
-          <section class="level unit">
+          <section class="level unit" id="unit-${u.id}" data-u="${u.id}">
             <header class="level-head">
-              <h2>${esc(u.title)}</h2>
+              <h2>${UNITS.length ? `<span class="unit-no">${i + 1}</span>` : ""}${esc(u.title)}</h2>
               <span class="level-count">${n} / ${all.length} done</span>
             </header>
             ${u.blurb ? `<p class="unit-blurb">${esc(u.blurb)}</p>` : ""}
@@ -84,7 +121,7 @@
       }).join("");
       root.innerHTML = html || `<div class="empty"><h3>No projects match these filters</h3><p>Try a different class or difficulty.</p></div>`;
 
-      const clubList = CLUB.filter(show);
+      const clubList = CLUB.filter((p) => filter === "All" || p.level === filter);
       $("#club-grid").innerHTML = clubList.length
         ? clubList.map(card).join("")
         : `<div class="empty">
@@ -92,23 +129,44 @@
              <p>This is where projects designed by our members will appear. Built something in CRUMB worth sharing? Ask a club officer how to get it posted here.</p>
            </div>`;
 
-      const total = COURSE.length, n = COURSE.filter((p) => done.has(p.id)).length;
+      const path = COURSE.filter(inPath);
+      const total = path.length, n = path.filter((p) => done.has(p.id)).length;
       $("#progress-fill").style.width = (total ? (n / total) * 100 : 0) + "%";
-      $("#progress-text").textContent = `${n} of ${total} projects completed`;
-      const nextUp = COURSE.find((p) => !done.has(p.id));
+      $("#progress-text").textContent = cls === "All"
+        ? `${n} of ${total} projects completed`
+        : `${cls} path: ${n} of ${total} completed`;
+      $("#course-title").textContent = cls === "All" ? "The course" : `Your ${cls} path`;
+      const nextUp = path.find((p) => !done.has(p.id));
       const cta = $("#continue");
       if (nextUp) {
         cta.href = "project.html?id=" + nextUp.id;
-        cta.textContent = n === 0 ? "Start with project 01 →" : `Continue: ${pad(nextUp.num)} ${nextUp.title} →`;
+        cta.textContent = `${n === 0 ? "Start" : "Continue"}: ${nextUp.no} ${nextUp.title} →`;
       } else {
         cta.href = "#club";
-        cta.textContent = "Course complete. See club projects →";
+        cta.textContent = cls === "All" ? "Course complete. See club projects →" : `${cls} path complete. See club projects →`;
       }
+      spy();
     };
 
-    const chips = (el, items, labelAll, set) => {
+    // highlight the unit currently on screen in the unit map
+    const spy = () => {
+      const line = (parseInt(getComputedStyle(document.documentElement).getPropertyValue("--head-h")) || 65) + 110;
+      let cur = null;
+      root.querySelectorAll("section.unit").forEach((sec) => { if (sec.getBoundingClientRect().top <= line) cur = sec.dataset.u; });
+      document.querySelectorAll("#unit-map .unit-pill").forEach((a) => {
+        const on = a.dataset.u === cur;
+        if (on && a.getAttribute("aria-current") !== "true") {
+          const map = a.parentNode;
+          map.scrollLeft = a.offsetLeft - map.clientWidth / 2 + a.offsetWidth / 2;
+        }
+        on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current");
+      });
+    };
+    window.addEventListener("scroll", spy, { passive: true });
+
+    const chips = (el, items, labelAll, start, set) => {
       el.innerHTML = ["All"].concat(items)
-        .map((l) => `<button type="button" class="chip-btn" data-l="${l}" aria-pressed="${l === "All"}">${l === "All" ? labelAll : l}</button>`).join("");
+        .map((l) => `<button type="button" class="chip-btn" data-l="${l}" aria-pressed="${l === start}">${l === "All" ? labelAll : l}</button>`).join("");
       el.addEventListener("click", (e) => {
         const b = e.target.closest("button");
         if (!b) return;
@@ -117,12 +175,9 @@
         draw();
       });
     };
-    chips($("#filters"), LEVELS, "All levels", (v) => (filter = v));
-    const used = CLASSES.filter((c) => COURSE.some((p) => (p.classes || []).includes(c)));
-    if (used.length) chips($("#class-filters"), used, "All classes", (v) => (cls = v));
-    else $("#class-filters").hidden = true;
-    const want = new URLSearchParams(location.search).get("class");
-    if (want && used.includes(want)) { const b = $(`#class-filters [data-l="${want}"]`); if (b) b.click(); }
+    chips($("#filters"), LEVELS, "All levels", "All", (v) => (filter = v));
+    if (used.length) chips($("#class-filters"), used, "Whole course", cls, (v) => { cls = v; store.set(CLASS_KEY, v); });
+    else $(".path-pick").hidden = true;
     draw();
   }
 
@@ -141,9 +196,13 @@
     }
     document.title = p.title + " · Crumbles";
 
-    const group = p.club ? CLUB : COURSE;
+    // Following a class path? Then previous/next stay on that path.
+    const myClass = store.get(CLASS_KEY, "All");
+    const onPath = !p.club && myClass !== "All" && (p.classes || []).includes(myClass);
+    const group = p.club ? CLUB : onPath ? COURSE.filter((x) => (x.classes || []).includes(myClass)) : COURSE;
     const i = group.indexOf(p);
     const prev = group[i - 1], next = group[i + 1];
+    const via = onPath ? " in " + esc(myClass) : "";
     const sch = schematic(p);
     const figure = sch
       ? `<figure class="board">${sch}<figcaption>Dots mark joined wires. Wires that cross without a dot are not connected. Small numbers are chip pin numbers.</figcaption></figure>`
@@ -152,9 +211,31 @@
         : "";
 
     const section = (title, body) => (body ? `<section class="block"><h2>${title}</h2>${body}</section>` : "");
+    const link = (x) => `<a class="flow-link ${done.has(x.id) ? "is-done" : ""}" href="project.html?id=${x.id}"><b>${x.no}</b>${esc(x.title)}${done.has(x.id) ? '<span aria-label="completed"> ✓</span>' : ""}</a>`;
+    const before = (BUILDS[p.id] || []).map(byId).filter(Boolean);
+    const after = COURSE.filter((x) => (BUILDS[x.id] || []).includes(p.id));
+
+    const unit = p.club ? null : UNITS[p.unitNo - 1];
+    const mates = unit ? COURSE.filter((x) => x.unit === unit.id) : [];
+    const strip = unit ? `
+      <nav class="unit-strip" aria-label="Projects in this unit">
+        <a class="unit-strip-name" href="index.html#unit-${unit.id}">Unit ${p.unitNo} · ${esc(unit.short || unit.title)}</a>
+        <span class="unit-dots">${mates.map((x) => `<a href="project.html?id=${x.id}" title="${x.no} ${esc(x.title)}" class="${done.has(x.id) ? "is-done" : ""}" ${x === p ? 'aria-current="page"' : ""}><span>${x.no} ${esc(x.title)}</span></a>`).join("")}</span>
+        <span class="unit-strip-pos">${mates.indexOf(p) + 1} of ${mates.length}</span>
+      </nav>` : "";
+
+    const savedSteps = store.get(STEP_KEY, {});
+    const ticked = new Set(savedSteps[p.id] || []);
+    const stepsHtml = p.steps && p.steps.length ? `
+      <section class="block">
+        <div class="steps-head"><h2>Build it in CRUMB</h2><span id="step-count"></span><button type="button" class="link-btn" id="step-reset">Reset</button></div>
+        <ol class="steps">${p.steps.map((st, n) => `
+          <li><label><input type="checkbox" data-n="${n}" ${ticked.has(n) ? "checked" : ""}><span class="step-n">${n + 1}</span><span>${esc(st)}</span></label></li>`).join("")}</ol>
+      </section>` : "";
 
     root.innerHTML = `
-      <nav class="crumbs"><a href="index.html">Projects</a><span>/</span>${p.club ? "Club project" : "Project " + pad(p.num)}</nav>
+      <nav class="crumbs"><a href="index.html">Projects</a><span>/</span>${p.club ? "Club project" : `<a href="index.html#unit-${unit ? unit.id : ""}">Unit ${p.unitNo}</a><span>/</span>Project ${p.no}`}</nav>
+      ${strip}
       <header class="p-head ${levelClass(p.level)}">
         <div class="p-meta">
           <span class="badge">${esc(p.level)}</span>
@@ -164,8 +245,9 @@
           ${(p.classes || []).map((c) => `<a class="class-tag" href="index.html?class=${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}
         </div>
         ${p.lab ? `<p class="lab-ref">Companion to ${esc(p.lab)}</p>` : ""}
-        <h1>${p.club ? "" : `<span class="p-num">${pad(p.num)}</span>`}${esc(p.title)}</h1>
+        <h1>${p.club ? "" : `<span class="p-num">${p.no}</span>`}${esc(p.title)}</h1>
         <p class="lede">${esc(p.summary)}</p>
+        ${before.length ? `<div class="flow"><span class="flow-label">Builds on</span>${before.map(link).join("")}</div>` : ""}
       </header>
 
       <div class="p-body">
@@ -174,19 +256,6 @@
           ${section("Before the lab", p.prelab ? list(p.prelab, "ul", "learn") : "")}
           ${section("The idea", (p.theory || "") + (p.formula ? `
             <div class="formula"><div class="eq">${p.formula.eq}</div>${p.formula.note ? `<div class="eq-note">${p.formula.note}</div>` : ""}</div>` : ""))}
-          ${section(sch ? "Schematic" : "The circuit", figure)}
-          ${section("Build it in CRUMB", p.steps && p.steps.length ? `
-            <ol class="steps">${p.steps.map((st, n) => `
-              <li><label><input type="checkbox"><span class="step-n">${n + 1}</span><span>${esc(st)}</span></label></li>`).join("")}</ol>` : "")}
-          ${p.code ? section("The code", `
-            <div class="code"><button type="button" class="copy" id="copy">Copy</button><pre><code id="code">${esc(p.code)}</code></pre></div>`) : ""}
-          ${section("What should happen", p.expect ? `<p class="expect">${esc(p.expect)}</p>` : "")}
-          ${section("If it doesn't work", list(p.fix, "ul", "fix"))}
-          ${section("Record and analyse", list(p.record, "ul", "learn"))}
-          ${section("Try next", list(p.next, "ul", "next"))}
-          ${p.refs ? section("Where this shows up in class", list(p.refs, "ul", "learn")) : ""}
-          ${p.quiz ? section("Check yourself", `
-            <details class="quiz"><summary>${p.quiz.q}</summary><p>${p.quiz.a}</p></details>`) : ""}
         </article>
 
         <aside>
@@ -195,21 +264,65 @@
             ${list(p.parts, "ul", "parts") || "<p class='muted'>See the build steps.</p>"}
             ${p.file ? `<a class="btn ghost" href="${esc(p.file)}" download>Download CRUMB file</a>` : ""}
           </div>
-          <button type="button" class="btn done-btn" id="done"></button>
-          <p class="muted small">Progress is saved in this browser only.</p>
         </aside>
       </div>
 
+      <div class="build ${figure ? "" : "no-fig"}">
+        <div class="build-steps">
+          ${stepsHtml}
+          ${p.code ? section("The code", `
+            <div class="code"><button type="button" class="copy" id="copy">Copy</button><pre><code id="code">${esc(p.code)}</code></pre></div>`) : ""}
+          ${section("What should happen", p.expect ? `<p class="expect">${esc(p.expect)}</p>` : "")}
+          ${section("If it doesn't work", list(p.fix, "ul", "fix"))}
+          <div class="done-wrap">
+            <button type="button" class="btn done-btn" id="done"></button>
+            <p class="muted small">Progress is saved in this browser only.</p>
+          </div>
+        </div>
+        ${figure ? `<div class="build-fig"><section class="block"><h2>${sch ? "Schematic" : "The circuit"}</h2>${figure}</section></div>` : ""}
+      </div>
+
+      <div class="p-after">
+        ${section("Record and analyse", list(p.record, "ul", "learn"))}
+        ${section("Try next", list(p.next, "ul", "next"))}
+        ${p.refs ? section("Where this shows up in class", list(p.refs, "ul", "learn")) : ""}
+        ${p.quiz ? section("Check yourself", `
+          <details class="quiz"><summary>${p.quiz.q}</summary><p>${p.quiz.a}</p></details>`) : ""}
+        ${after.length ? section("Leads to", `<div class="flow">${after.map(link).join("")}</div>`) : ""}
+      </div>
+
       <nav class="pager">
-        ${prev ? `<a href="project.html?id=${prev.id}"><small>← Previous</small>${esc(prev.title)}</a>` : "<span></span>"}
-        ${next ? `<a class="right" href="project.html?id=${next.id}"><small>Next →</small>${esc(next.title)}</a>` : `<a class="right" href="index.html"><small>Finished →</small>All projects</a>`}
+        ${prev ? `<a href="project.html?id=${prev.id}"><small>← Previous${via}</small>${p.club ? "" : prev.no + " "}${esc(prev.title)}</a>` : "<span></span>"}
+        ${next ? `<a class="right" href="project.html?id=${next.id}"><small>Next${via} →</small>${p.club ? "" : next.no + " "}${esc(next.title)}</a>` : `<a class="right" href="index.html"><small>Finished${via} →</small>All projects</a>`}
       </nav>`;
+
+    // build steps: ticks are remembered per project
+    const boxes = [...root.querySelectorAll("ol.steps input")];
+    const count = $("#step-count");
+    const paintSteps = () => {
+      if (!count) return;
+      const n = boxes.filter((b) => b.checked).length;
+      count.textContent = n === boxes.length ? "All steps done" : `${n} of ${boxes.length} steps`;
+      count.classList.toggle("is-done", n === boxes.length);
+      $("#step-reset").hidden = n === 0;
+      const all = store.get(STEP_KEY, {});
+      const on = boxes.filter((b) => b.checked).map((b) => +b.dataset.n);
+      if (on.length) all[p.id] = on; else delete all[p.id];
+      store.set(STEP_KEY, all);
+    };
+    boxes.forEach((b) => b.addEventListener("change", paintSteps));
+    if (count) {
+      $("#step-reset").addEventListener("click", () => { boxes.forEach((b) => (b.checked = false)); paintSteps(); });
+      paintSteps();
+    }
 
     const btn = $("#done");
     const paint = () => {
       const d = done.has(p.id);
       btn.classList.toggle("is-done", d);
       btn.textContent = d ? "✓ Completed (click to undo)" : "Mark as completed";
+      const dot = $('.unit-dots a[aria-current="page"]');
+      if (dot) dot.classList.toggle("is-done", d);
     };
     btn.addEventListener("click", () => { done.has(p.id) ? done.delete(p.id) : done.add(p.id); save(); paint(); });
     paint();

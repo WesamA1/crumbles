@@ -30,8 +30,12 @@
         <p class="eyebrow">Electronics, one breadboard at a time</p>
         <h1>Learn circuits by building them in <em>CRUMB</em>.</h1>
         <p class="lede">A guided course that takes you from lighting your first LED to op-amps, transistors, logic and Arduino, with every project tagged to the class it supports. No parts to buy and nothing to burn out: every build runs in the CRUMB Circuit Simulator.</p>
+        <div class="path-pick">
+          <span class="path-label">Your class</span>
+          <div id="class-filters" class="filters class-filters" role="group" aria-label="Choose your class"></div>
+        </div>
         <div class="hero-actions">
-          <a class="btn" id="continue" href="#course">Start with project 01 →</a>
+          <a class="btn" id="continue" href="#course">Start with project 1.1 →</a>
           <a class="btn ghost" href="guide.html">New to CRUMB?</a>
         </div>
         <div class="progress" aria-live="polite">
@@ -43,10 +47,10 @@
     </section>
 
     <div class="toolbar">
-      <h2 class="toolbar-title">The course</h2>
+      <h2 class="toolbar-title" id="course-title">The course</h2>
       <div id="filters" class="filters" role="group" aria-label="Filter by difficulty"></div>
     </div>
-    <div id="class-filters" class="filters class-filters" role="group" aria-label="Filter by class"></div>
+    <nav id="unit-map" class="unit-map" aria-label="Units"></nav>
 
     <div id="course"></div>
 
