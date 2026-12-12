@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Crumbles · Electronics projects for CRUMB</title>
-  <meta name="description" content="Learn electronics by building real circuits in the CRUMB Circuit Simulator. A guided, class-tagged course from your first LED to an Arduino.">
+  <title>Crumbles: learn circuits by building them</title>
+  <meta name="description" content="A hands-on introduction to electronics from our IEEE student branch: 37 guided projects from signals to microcontrollers, each built in the CRUMB Circuit Simulator.">
   <link rel="icon" href="assets/ieee-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
@@ -20,30 +20,30 @@
     <nav>
       <a href="index.html" aria-current="page">Projects</a>
       <a href="index.html#club">Club projects</a>
-      <a href="guide.html">CRUMB basics</a>
+      <a href="guide.html">Using CRUMB</a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
       <div class="hero-text">
-        <p class="eyebrow">Electronics, one breadboard at a time</p>
-        <h1>Learn circuits by building them in <em>CRUMB</em>.</h1>
-        <p class="lede">A guided course that takes you from lighting your first LED to op-amps, transistors, logic and Arduino, with every project tagged to the class it supports. No parts to buy and nothing to burn out: every build runs in the CRUMB Circuit Simulator.</p>
+        <h1>Learn circuits by building them.</h1>
+        <p class="lede">Crumbles is a hands-on introduction to electronics from our IEEE student branch. It starts with what a signal is, then works through resistors, capacitors, op-amps, diodes, transistors, logic and microcontrollers. Each project explains one idea and has you build a circuit that shows it.</p>
+        <p class="lede sim">You build every circuit in the CRUMB Circuit Simulator, so there are no parts to buy and nothing to burn out.</p>
         <div class="path-pick">
-          <span class="path-label">Your class</span>
+          <span class="path-label">Follow a class:</span>
           <div id="class-filters" class="filters class-filters" role="group" aria-label="Choose your class"></div>
         </div>
         <div class="hero-actions">
-          <a class="btn" id="continue" href="#course">Start with project 1.1 →</a>
-          <a class="btn ghost" href="guide.html">New to CRUMB?</a>
+          <a class="btn" id="continue" href="#course">Start the first project</a>
+          <a class="btn ghost" href="guide.html">How to use CRUMB</a>
         </div>
         <div class="progress" aria-live="polite">
           <div class="progress-bar"><div id="progress-fill"></div></div>
           <span id="progress-text"></span>
         </div>
       </div>
-      <img class="hero-logo" src="assets/ieee-logo.png" alt="" width="360" height="360">
+      <figure class="board hero-fig" id="hero-fig"></figure>
     </section>
 
     <div class="toolbar">
@@ -59,7 +59,7 @@
         <h2>Club projects</h2>
         <span class="level-count">Designed by our members</span>
       </header>
-      <div class="grid" id="club-grid"></div>
+      <div class="rows" id="club-grid"></div>
     </section>
   </main>
 

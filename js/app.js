@@ -57,22 +57,13 @@
   /* ───────────────────────── HOME ───────────────────────── */
   function card(p) {
     const isDone = done.has(p.id);
-    const parts = (p.parts || []).slice(0, 3).map((x) => `<li>${esc(x.split(",")[0])}</li>`).join("");
-    const more = (p.parts || []).length > 3 ? `<li class="more">+${p.parts.length - 3}</li>` : "";
+    const meta = [p.level, p.author ? "by " + p.author : p.time].filter(Boolean).join(", ");
     return `
-      <a class="card ${levelClass(p.level)} ${isDone ? "is-done" : ""}" href="project.html?id=${encodeURIComponent(p.id)}">
-        <div class="card-top">
-          <span class="card-num">${p.club ? "CLUB" : p.no}</span>
-          <span class="badge">${esc(p.level)}</span>
-          ${isDone ? '<span class="tick" title="Completed">✓ Done</span>' : ""}
-        </div>
-        <h3>${esc(p.title)}</h3>
-        <p>${esc(p.summary)}</p>
-        ${(p.classes || []).length ? `<ul class="chips classes">${p.classes.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : `<ul class="chips">${parts}${more}</ul>`}
-        <div class="card-foot">
-          <span>${esc(p.lab || p.topic || "")}</span>
-          <span>${p.author ? "by " + esc(p.author) : esc(p.time || "")}</span>
-        </div>
+      <a class="row ${isDone ? "is-done" : ""}" href="project.html?id=${encodeURIComponent(p.id)}">
+        <span class="row-no">${p.club ? "" : p.no}</span>
+        <span class="row-main"><span class="row-title">${esc(p.title)}</span><span class="row-sum">${esc(p.summary)}</span></span>
+        <span class="row-meta">${(p.classes || []).length ? `<b>${p.classes.map(esc).join(", ")}</b>` : ""}${esc(meta)}</span>
+        <span class="row-check" ${isDone ? 'title="Completed"' : ""}>${isDone ? "✓" : ""}</span>
       </a>`;
   }
 
@@ -116,7 +107,7 @@
               <span class="level-count">${n} / ${all.length} done</span>
             </header>
             ${u.blurb ? `<p class="unit-blurb">${esc(u.blurb)}</p>` : ""}
-            <div class="grid">${list.map(card).join("")}</div>
+            <div class="rows">${list.map(card).join("")}</div>
           </section>`;
       }).join("");
       root.innerHTML = html || `<div class="empty"><h3>No projects match these filters</h3><p>Try a different class or difficulty.</p></div>`;
@@ -140,13 +131,18 @@
       const cta = $("#continue");
       if (nextUp) {
         cta.href = "project.html?id=" + nextUp.id;
-        cta.textContent = `${n === 0 ? "Start" : "Continue"}: ${nextUp.no} ${nextUp.title} →`;
+        cta.textContent = `${n === 0 ? "Start" : "Continue"}: ${nextUp.no} ${nextUp.title}`;
       } else {
         cta.href = "#club";
-        cta.textContent = cls === "All" ? "Course complete. See club projects →" : `${cls} path complete. See club projects →`;
+        cta.textContent = cls === "All" ? "Course complete. See club projects" : `${cls} path complete. See club projects`;
       }
       spy();
     };
+
+    // the first circuit of the course, as the opening figure
+    const fig = $("#hero-fig"), first = byId("led-resistor");
+    if (fig && first) fig.innerHTML = schematic(first) +
+      `<figcaption>Project ${first.no}, <a href="project.html?id=${first.id}">${esc(first.title)}</a>: a battery, a resistor and an LED. Every project comes with a drawing like this one.</figcaption>`;
 
     // highlight the unit currently on screen in the unit map
     const spy = () => {
@@ -194,7 +190,7 @@
       root.innerHTML = `<div class="empty"><h3>Project not found</h3><p><a href="index.html">Back to all projects</a></p></div>`;
       return;
     }
-    document.title = p.title + " · Crumbles";
+    document.title = p.title + " | Crumbles";
 
     // Following a class path? Then previous/next stay on that path.
     const myClass = store.get(CLASS_KEY, "All");
@@ -219,7 +215,7 @@
     const mates = unit ? COURSE.filter((x) => x.unit === unit.id) : [];
     const strip = unit ? `
       <nav class="unit-strip" aria-label="Projects in this unit">
-        <a class="unit-strip-name" href="index.html#unit-${unit.id}">Unit ${p.unitNo} · ${esc(unit.short || unit.title)}</a>
+        <a class="unit-strip-name" href="index.html#unit-${unit.id}">Unit ${p.unitNo}: ${esc(unit.title)}</a>
         <span class="unit-dots">${mates.map((x) => `<a href="project.html?id=${x.id}" title="${x.no} ${esc(x.title)}" class="${done.has(x.id) ? "is-done" : ""}" ${x === p ? 'aria-current="page"' : ""}><span>${x.no} ${esc(x.title)}</span></a>`).join("")}</span>
         <span class="unit-strip-pos">${mates.indexOf(p) + 1} of ${mates.length}</span>
       </nav>` : "";
@@ -238,7 +234,7 @@
       ${strip}
       <header class="p-head ${levelClass(p.level)}">
         <div class="p-meta">
-          <span class="badge">${esc(p.level)}</span>
+          <span>${esc(p.level)}</span>
           ${p.topic ? `<span>${esc(p.topic)}</span>` : ""}
           ${p.time ? `<span>${esc(p.time)}</span>` : ""}
           ${p.author ? `<span>by ${esc(p.author)}</span>` : ""}
@@ -255,7 +251,7 @@
           ${section("What you'll learn", list(p.learn, "ul", "learn"))}
           ${section("Before the lab", p.prelab ? list(p.prelab, "ul", "learn") : "")}
           ${section("The idea", (p.theory || "") + (p.formula ? `
-            <div class="formula"><div class="eq">${p.formula.eq}</div>${p.formula.note ? `<div class="eq-note">${p.formula.note}</div>` : ""}</div>` : ""))}
+            <div class="formula"><div class="eq">${p.formula.eq.split(/\s*(?:&nbsp;)?\s*·\s*(?:&nbsp;)?\s*/).map((e) => `<span>${e}</span>`).join("")}</div>${p.formula.note ? `<div class="eq-note">${p.formula.note}</div>` : ""}</div>` : ""))}
         </article>
 
         <aside>
@@ -292,8 +288,8 @@
       </div>
 
       <nav class="pager">
-        ${prev ? `<a href="project.html?id=${prev.id}"><small>← Previous${via}</small>${p.club ? "" : prev.no + " "}${esc(prev.title)}</a>` : "<span></span>"}
-        ${next ? `<a class="right" href="project.html?id=${next.id}"><small>Next${via} →</small>${p.club ? "" : next.no + " "}${esc(next.title)}</a>` : `<a class="right" href="index.html"><small>Finished${via} →</small>All projects</a>`}
+        ${prev ? `<a href="project.html?id=${prev.id}"><small>Previous${via}</small>${p.club ? "" : prev.no + " "}${esc(prev.title)}</a>` : "<span></span>"}
+        ${next ? `<a class="right" href="project.html?id=${next.id}"><small>Next${via}</small>${p.club ? "" : next.no + " "}${esc(next.title)}</a>` : `<a class="right" href="index.html"><small>Finished${via}</small>All projects</a>`}
       </nav>`;
 
     // build steps: ticks are remembered per project
@@ -320,7 +316,7 @@
     const paint = () => {
       const d = done.has(p.id);
       btn.classList.toggle("is-done", d);
-      btn.textContent = d ? "✓ Completed (click to undo)" : "Mark as completed";
+      btn.textContent = d ? "Completed (click to undo)" : "Mark as completed";
       const dot = $('.unit-dots a[aria-current="page"]');
       if (dot) dot.classList.toggle("is-done", d);
     };
