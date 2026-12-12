@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=6">
-  <script src="js/theme.js?v=6"></script>
+  <link rel="stylesheet" href="css/styles.css?v=7">
+  <script src="js/theme.js?v=7"></script>
 </head>
 <body>
   <header class="site-head">
@@ -80,7 +80,7 @@
           <h2>Seeing what the circuit is doing</h2>
           <ul class="learn">
             <li><b>Voltage and current views</b> colour the wires so you can see where current is flowing and how much.</li>
-            <li><b>Measuring</b>: use the multimeter on DCV, with COM on the negative side and the other lead on the point you want. If your version has no multimeter, attach the scope to a part to read its voltage or current.</li>
+            <li><b>Multimeter</b>: set the dial to DCV, put the COM lead on the negative side and the other lead on the point you want.</li>
             <li><b>Scope traces</b>: the scope also shows voltage changing over time. Use it for anything that blinks, charges or pulses. It can show up to four signals at once.</li>
             <li><b>Failed parts</b> get a red outline. That usually means too much current: look for a missing resistor, then reset the failure.</li>
           </ul>
@@ -89,20 +89,21 @@
         <section class="block">
           <h2>Reading the schematics on this site</h2>
           <p>Each project has a schematic: a map of what connects to what, not a picture of where parts sit on the board. Lines are wires. A dot where lines meet means they are joined; lines that cross without a dot are not. Small numbers beside a chip are its pin numbers, counted from the notch.</p>
-          <p>Power is drawn as a battery symbol, labelled with its voltage. The longer plate, marked +, is positive. In CRUMB, use a 9 V battery or the DC power supply set to that voltage: 9 V for most early projects, 5 V for logic chips and 12 V for op-amps.</p>
+          <p>Power is drawn as a battery symbol, labelled with its voltage. The longer plate, marked +, is positive. In CRUMB, use the 9 V battery for most projects. Logic chips need 5 V from a voltage regulator, and the op-amp projects use 12 V.</p>
         </section>
 
         <section class="block">
-          <h2>Differences between CRUMB versions</h2>
-          <p>CRUMB has changed a lot between releases, and the projects are written to work either way. The <a href="https://crumbsim.com/guide/">official CRUMB guide</a> describes the current version in full.</p>
+          <h2>Which CRUMB this is written for</h2>
+          <p>The projects follow the current CRUMB described in the <a href="https://crumbsim.com/guide/">official CRUMB guide</a>. That guide is the place to look when a button or menu here does not match what you see.</p>
           <ul class="learn">
-            <li><b>Power.</b> Use a 9 V battery if your toolbox has one, or the DC power supply set to the voltage shown. In older versions the DC supply is the only source and gives 0 to 12 V, positive only.</li>
-            <li><b>Measuring.</b> Use the multimeter if you have it (DCV across a part; COM on the negative side). In older versions, attach the scope to a part to read its voltage or current.</li>
-            <li><b>Op-amps.</b> The op-amp projects run from a single 12 V supply with a 6 V reference, so they work without a negative voltage.</li>
-            <li><b>Parts are often generic.</b> The diode, transistors and MOSFETs may have no part numbers, and a Zener's voltage is a setting. Search the toolbox by type.</li>
-            <li><b>Logic chips</b> are 74HC types (for example 74HC00 NAND, 74HC86 XOR, 74HC161 counter, 74HC273 D register), and need 5 V: set the DC supply to 5 V, or use a voltage regulator from a battery.</li>
-            <li><b>Signal generator with a DC supply:</b> if an older version reports a short circuit, disconnect the generator's ground lead.</li>
+            <li><b>Power.</b> Most projects use the 9 V battery. Its negative lead is ground. Logic chips need 5 V, so feed them from a voltage regulator. The op-amp projects use 12 V.</li>
+            <li><b>Measuring.</b> Open the multimeter or the scope from Add Tool Panel. On DCV, put COM on the negative side. To measure current, set DCA and put the meter in series.</li>
+            <li><b>Seeing the circuit.</b> On the Simulation tab, Voltage View tints the wires, Current View animates the current, and Logic View lights each logic pin that is high.</li>
+            <li><b>Parts can fail.</b> An LED with no resistor burns out and gets a red outline. Fix the cause, then press Reset Failures.</li>
+            <li><b>Finding parts.</b> Search the toolbox by name. If a chip is not built in, matching parts from the Steam Workshop appear underneath.</li>
+            <li><b>Arduino.</b> The Nano runs real compiled sketches, and the serial monitor opens from Add Tool Panel.</li>
           </ul>
+          <p>On the older CRUMB 1.3 there is no battery or multimeter: use the DC power supply set to the voltage shown, and attach the scope to a part to read its voltage.</p>
           <p>If a project does not match your toolbox, tell a club officer so it can be corrected.</p>
         </section>
 
@@ -123,7 +124,7 @@
           <ul class="parts">
             <li>Zigzag: resistor</li>
             <li>Triangle with bar and arrows: LED</li>
-            <li>Long and short plates: DC supply</li>
+            <li>Long and short plates: battery or supply</li>
             <li>Circle with a wave: signal generator</li>
             <li>Triangle with a bar: diode</li>
             <li>Triangle with + and −: op-amp</li>

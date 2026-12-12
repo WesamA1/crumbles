@@ -22,7 +22,7 @@ window.PROJECTS.push(
       eq: "SUM = A XOR B &nbsp;·&nbsp; CARRY = A AND B",
       note: "It is a “half” adder because it has no input for a carry arriving from a previous column.",
     },
-    parts: ["5 V supply", "XOR gate IC, 74HC86", "AND gate IC, 74HC08", "Slide switch × 2", "Resistor, 10 kΩ × 2", "LED × 2", "Resistor, 470 Ω × 2"],
+    parts: ["5 V supply (9 V battery and a 5 V regulator)", "XOR gate IC, 74HC86", "AND gate IC, 74HC08", "Slide switch × 2", "Resistor, 10 kΩ × 2", "LED × 2", "Resistor, 470 Ω × 2"],
     draw(s) {
       const x = s.gate("xor", 250, 80, "XOR");
       const a = s.gate("and", 250, 180, "AND");
@@ -80,7 +80,7 @@ window.PROJECTS.push(
       eq: "Y = (A AND NOT S) OR (B AND S)",
       note: "S = 0 selects A. S = 1 selects B.",
     },
-    parts: ["5 V supply", "AND gate IC, 74HC08", "OR gate IC, 74HC32", "NOT gate (inverter) IC", "Slide switch × 3", "Resistor, 10 kΩ × 3", "LED and 470 Ω resistor"],
+    parts: ["5 V supply (9 V battery and a 5 V regulator)", "AND gate IC, 74HC08", "OR gate IC, 74HC32", "NOT gate (inverter) IC", "Slide switch × 3", "Resistor, 10 kΩ × 3", "LED and 470 Ω resistor"],
     draw(s) {
       const n = s.gate("not", 160, 110);
       const g1 = s.gate("and", 270, 70);
@@ -143,7 +143,7 @@ window.PROJECTS.push(
       eq: "f<sub>Q</sub> = f<sub>clock</sub> ÷ 2",
       note: "Each extra flip-flop in the chain halves the frequency again.",
     },
-    parts: ["5 V supply", "D flip-flop register IC, 74HC273", "NOT gate (inverter) IC", "Clock: signal generator square wave, or a 555 blinker", "LED × 2", "Resistor, 470 Ω × 2", "Scope"],
+    parts: ["5 V supply (9 V battery and a 5 V regulator)", "D flip-flop register IC, 74HC273", "NOT gate (inverter) IC", "Clock: signal generator square wave, or a 555 blinker", "LED × 2", "Resistor, 470 Ω × 2", "Scope"],
     draw(s) {
       const u = s.ic(230, 90, 110, "74HC273 (one of 8)", ["D|3", "CLK|11"], ["Q|2"], { pitch: 40 });
       const n = s.gate("not", 120, 110);
@@ -168,7 +168,7 @@ window.PROJECTS.push(
     fix: [
       "Q never changes? Reset (pin 1) is being held low, or the clock is not reaching pin 11.",
       "Q copies the clock exactly? D is wired to the clock instead of to the NOT gate.",
-      "CRUMB reports a short circuit with the signal generator connected? Disconnect the generator's ground lead, or use the 555 blinker as the clock instead.",
+      "CRUMB reports a short circuit with the signal generator connected? Two sources are fighting: use the 555 blinker as the clock instead.",
     ],
     next: [
       "Use Q as the clock for a second flip-flop on the same idea (a second chip, since all eight bits of one 74HC273 share a clock). Its output runs at a quarter of the original frequency.",
@@ -204,7 +204,7 @@ window.PROJECTS.push(
       eq: "Rising edge: now == HIGH and before == LOW",
       note: "A real button bounces for a few milliseconds. The short delay ignores the bounce.",
     },
-    parts: ["Arduino Nano", "9 V supply (battery, or DC supply set to 9 V)", "Tactile push-button", "Resistor, 10 kΩ", "LED", "Resistor, 220 Ω"],
+    parts: ["Arduino Nano", "9 V battery", "Tactile push-button", "Resistor, 10 kΩ", "LED", "Resistor, 220 Ω"],
     draw(s) {
       const u = s.ic(240, 70, 130, "Arduino Nano", ["5V", "D2", "GND"], ["D8"], { pitch: 50 });
       s.part("btn", 100, 90, 200, 90, "S1");
@@ -254,7 +254,7 @@ void loop() {
       "LED flickers or toggles at random? The pull-down resistor is missing, so D2 floats.",
       "LED only lit while the button is held? The edge test is missing: check the if line.",
       "Compile error? Check the Output Log for the line number.",
-      "Nano not running at all? Check its power. If 9 V on VIN does not work in your version, feed about 5 V to the 5V pin instead.",
+      "Nano not running at all? The board needs real power: check the battery reaches VIN and GND.",
     ],
     next: [
       "Count the presses in a variable and print it with Serial.println(). Open the Output Log to watch it.",
@@ -288,7 +288,7 @@ void loop() {
       eq: "ADC reading = V<sub>in</sub> ÷ 5 V × 1023 &nbsp;·&nbsp; average out = duty × 5 V",
       note: "analogWrite() takes 0 to 255, so the sketch divides the reading by 4.",
     },
-    parts: ["Arduino Nano", "9 V supply (battery, or DC supply set to 9 V)", "Potentiometer, 10 kΩ", "LED", "Resistor, 220 Ω", "Oscilloscope"],
+    parts: ["Arduino Nano", "9 V battery", "Potentiometer, 10 kΩ", "LED", "Resistor, 220 Ω", "Oscilloscope"],
     draw(s) {
       const u = s.ic(240, 70, 130, "Arduino Nano", ["5V", "A0", "GND"], ["D9"], { pitch: 50 });
       s.part("pot", 110, 60, 110, 220, "10 kΩ\npot", { side: -1 });
@@ -330,10 +330,10 @@ void loop() {
       "Run the simulation and turn the knob. Watch the LED and the Output Log.",
       "Probe D9 with the scope. Turn the knob and watch the pulse width change while the frequency stays the same.",
     ],
-    expect: "The LED brightness follows the knob. The Output Log prints a reading from 0 to 1023 and the matching voltage. On the scope, D9 is a square wave whose HIGH time grows as you turn the knob up.",
+    expect: "The LED brightness follows the knob. The serial monitor prints a reading from 0 to 1023 and the matching voltage. On the scope, D9 is a square wave whose HIGH time grows as you turn the knob up.",
     fix: [
       "Reading stuck at 0 or 1023? The wiper is on the wrong leg, or an outer leg is not connected.",
-      "LED only on or off, never dim? Use a PWM-capable pin such as D9. If it still will not dim, your CRUMB version may not simulate analogWrite(): keep the Serial output, and instead blink the LED with delay(reading) so the knob sets the blink rate.",
+      "LED only on or off, never dim? Use a PWM-capable pin such as D9.",
       "No text in the log? Serial.begin(9600) must be in setup().",
     ],
     next: [

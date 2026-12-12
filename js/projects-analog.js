@@ -22,7 +22,7 @@ window.PROJECTS.push(
       eq: "f = 1 ÷ T",
       note: "A cycle that takes 10 ms repeats 100 times a second: 100 Hz.",
     },
-    parts: ["9 V supply (battery, or DC supply set to 9 V)", "Tactile push-button", "Resistor, 1 kΩ × 2", "Signal generator", "Oscilloscope"],
+    parts: ["9 V battery", "Tactile push-button", "Resistor, 1 kΩ × 2", "Signal generator", "Oscilloscope"],
     draw(s) {
       s.text(150, 28, "YOUR OWN SIGNAL", "middle", "rail");
       s.part("bat", 50, 60, 50, 200, "9 V", { side: -1 });
@@ -83,7 +83,7 @@ window.PROJECTS.push(
       eq: "Digital: V &gt; threshold → 1 &nbsp;·&nbsp; V &lt; threshold → 0",
       note: "Everything between the two levels is deliberately avoided.",
     },
-    parts: ["9 V supply (battery, or DC supply set to 9 V)", "Potentiometer, 10 kΩ", "Slide switch", "Resistor, 10 kΩ", "Oscilloscope"],
+    parts: ["9 V battery", "Potentiometer, 10 kΩ", "Slide switch", "Resistor, 10 kΩ", "Oscilloscope"],
     draw(s) {
       s.part("bat", 50, 50, 50, 210, "9 V", { side: -1 });
       s.wire([50, 50], [360, 50]).wire([50, 210], [360, 210]);
@@ -142,7 +142,7 @@ window.PROJECTS.push(
       eq: "At node A: (9 − V<sub>A</sub>)/R1 = V<sub>A</sub>/R2 + (V<sub>A</sub> − V<sub>B</sub>)/R3",
       note: "Solving gives V<sub>A</sub> ≈ 5.34 V and V<sub>B</sub> ≈ 4.09 V.",
     },
-    parts: ["9 V supply (battery, or DC supply set to 9 V)", "Resistor, 1 kΩ × 2", "Resistor, 2.2 kΩ", "Resistor, 3.3 kΩ", "Multimeter (or the scope)"],
+    parts: ["9 V battery", "Resistor, 1 kΩ × 2", "Resistor, 2.2 kΩ", "Resistor, 3.3 kΩ", "Multimeter"],
     draw(s) {
       s.part("bat", 60, 60, 60, 220, "9 V", { side: -1 });
       s.part("res", 60, 60, 230, 60, "R1\n1 kΩ");
@@ -163,7 +163,7 @@ window.PROJECTS.push(
       "Place R1 (1 kΩ) from the + rail to a row you will call node A.",
       "Place R2 (2.2 kΩ) from node A to the − rail.",
       "Place R3 (1 kΩ) from node A to another row, node B. Place R4 (3.3 kΩ) from node B to the − rail.",
-      "Run the simulation. Measure V<sub>A</sub> and V<sub>B</sub> with the scope, each measured against the − rail.",
+      "Run the simulation. Measure V<sub>A</sub> and V<sub>B</sub> with the multimeter on DCV, COM on the − rail.",
       "Find each current without breaking the circuit: measure the voltage across a resistor and divide by its resistance.",
     ],
     expect: "V<sub>A</sub> ≈ 5.34 V and V<sub>B</sub> ≈ 4.09 V. The currents are about 3.67 mA in R1, 2.43 mA in R2 and 1.24 mA in R3 and R4. The R2 and R3 currents add up to the R1 current.",
@@ -202,7 +202,7 @@ window.PROJECTS.push(
       eq: "V<sub>th</sub> = 9 × 2.2 ÷ 3.2 ≈ 6.19 V &nbsp;·&nbsp; R<sub>th</sub> = 470 + (1k ∥ 2.2k) ≈ 1.16 kΩ",
       note: "Maximum load power = V<sub>th</sub>² ÷ (4 R<sub>th</sub>) ≈ 8.3 mW.",
     },
-    parts: ["9 V supply (battery, or DC supply set to 9 V)", "Resistor, 1 kΩ", "Resistor, 2.2 kΩ", "Resistor, 470 Ω", "Load resistors: 470 Ω, 1.2 kΩ, 4.7 kΩ", "Multimeter (or the scope)"],
+    parts: ["9 V battery", "Resistor, 1 kΩ", "Resistor, 2.2 kΩ", "Resistor, 470 Ω", "Load resistors: 470 Ω, 1.2 kΩ, 4.7 kΩ", "Multimeter"],
     draw(s) {
       s.part("bat", 60, 60, 60, 220, "9 V", { side: -1 });
       s.part("res", 60, 60, 210, 60, "R1\n1 kΩ");
@@ -265,7 +265,7 @@ window.PROJECTS.push(
       eq: "Gain = V<sub>out</sub> ÷ V<sub>in</sub> = 1 + R<sub>f</sub> ÷ R1",
       note: "R<sub>f</sub> = R1 = 10 kΩ gives a gain of 2: 3 V in, 6 V out.",
     },
-    parts: ["Op-amp, LM741", "12 V supply (DC supply set to 12 V)", "Resistor, 10 kΩ × 2", "Resistor, 22 kΩ", "Potentiometer, 10 kΩ (input)", "Multimeter (or the scope)"],
+    parts: ["Op-amp, LM741", "12 V supply (DC supply set to 12 V)", "Resistor, 10 kΩ × 2", "Resistor, 22 kΩ", "Potentiometer, 10 kΩ (input)", "Multimeter"],
     draw(s) {
       const a = s.opamp(260, 110, "LM741", true);
       s.wire([150, 96], a.non).term(150, 96, "Vin", "end");
@@ -327,7 +327,7 @@ window.PROJECTS.push(
       eq: "V<sub>out</sub> − 6 V = −R<sub>f</sub> × ((V1 − 6 V) ÷ R1 + (V2 − 6 V) ÷ R2)",
       note: "With all three resistors at 10 kΩ, the output sits below 6 V by the total amount the inputs are above it.",
     },
-    parts: ["Op-amp, LM741", "12 V supply (DC supply set to 12 V)", "Resistor, 10 kΩ × 5", "Potentiometer, 10 kΩ × 2 (test voltages)", "Multimeter (or the scope)"],
+    parts: ["Op-amp, LM741", "12 V supply (DC supply set to 12 V)", "Resistor, 10 kΩ × 5", "Potentiometer, 10 kΩ × 2 (test voltages)", "Multimeter"],
     draw(s) {
       const a = s.opamp(300, 130, "LM741");
       s.part("res", 110, 116, 240, 116, "R1 10 kΩ");
