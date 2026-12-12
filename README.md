@@ -1,7 +1,7 @@
 # Crumbles
 
 Electronics projects you can build in the [CRUMB Circuit Simulator](https://store.steampowered.com/app/2198800/CRUMB_Circuit_Simulator/).
-Twelve guided lessons, from lighting an LED to programming an Arduino, plus a section for our own club projects.
+A guided course in eight units, from “what is a signal?” to programming an Arduino, with each project tagged to the class it supports (EE 221, 223, 251, 355, CPE 271, 310), plus a section for our own club projects.
 
 It is a plain static site: no build step and nothing to install. Open `index.html` to view it.
 
@@ -29,7 +29,8 @@ Lessons live in `js/projects.js`, one block per project. Schematics are drawn by
 | `index.html` | Home page with the course and club projects |
 | `project.html` | Template page for a single project |
 | `guide.html` | CRUMB and breadboard basics |
-| `js/projects.js` | The 12 lessons |
+| `js/units.js` | The units and class tags |
+| `js/projects*.js` | The lessons |
 | `js/club-projects.js` | Your own projects |
 | `css/styles.css` | All styling |
 

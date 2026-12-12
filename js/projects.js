@@ -1,10 +1,12 @@
-/* The 12 course projects. Club-made projects live in js/club-projects.js. */
+/* The original course projects (more in projects-analog/devices/digital.js). Club-made projects live in js/club-projects.js. */
 const RED = "#ff5a4f", GREEN = "#4fd08a", YELLOW = "#f0b014", BLUE = "#5aa9ff";
 
 window.PROJECTS = [
   /* ───────────────────────── BEGINNER ───────────────────────── */
   {
     id: "led-resistor",
+    unit: "dc",
+    classes: ["EE 221"],
     title: "Light an LED",
     level: "Beginner",
     topic: "Ohm's law",
@@ -57,6 +59,8 @@ window.PROJECTS = [
 
   {
     id: "series-parallel",
+    unit: "dc",
+    classes: ["EE 221"],
     title: "Series vs parallel",
     level: "Beginner",
     topic: "Circuit layout",
@@ -117,6 +121,8 @@ window.PROJECTS = [
 
   {
     id: "push-button",
+    unit: "dc",
+    classes: ["EE 221"],
     title: "Push-button switch",
     level: "Beginner",
     topic: "Switches",
@@ -144,7 +150,7 @@ window.PROJECTS = [
     },
     size: [470, 240],
     steps: [
-      "Build the LED circuit from project 1, but leave out the wire from the + rail to the resistor.",
+      "Build the LED circuit from the first LED project, but leave out the wire from the + rail to the resistor.",
       "Place a tactile button across the centre gap of the breadboard so its two sides sit in different rows.",
       "Wire the + rail to one side of the button.",
       "Wire the other side of the button to the free leg of the resistor.",
@@ -167,6 +173,8 @@ window.PROJECTS = [
 
   {
     id: "voltage-divider",
+    unit: "dc",
+    classes: ["EE 221"],
     title: "Voltage divider",
     level: "Beginner",
     topic: "Resistor networks",
@@ -222,6 +230,8 @@ window.PROJECTS = [
   /* ─────────────────────── INTERMEDIATE ─────────────────────── */
   {
     id: "transistor-switch",
+    unit: "transistor",
+    classes: ["EE 251", "EE 355"],
     title: "Transistor as a switch",
     level: "Intermediate",
     topic: "Transistors",
@@ -268,7 +278,7 @@ window.PROJECTS = [
     ],
     next: [
       "Change R1 to 1 MΩ. The LED dims because the transistor is no longer fully on.",
-      "Replace the button with the voltage divider from project 4 and find the base voltage where the LED starts to glow.",
+      "Replace the button with the voltage divider from the divider project and find the base voltage where the LED starts to glow.",
     ],
     quiz: {
       q: "Why not connect the base directly to +9 V?",
@@ -278,6 +288,8 @@ window.PROJECTS = [
 
   {
     id: "rc-timing",
+    unit: "ac",
+    classes: ["EE 223"],
     title: "Capacitor charge and discharge",
     level: "Intermediate",
     topic: "Capacitors",
@@ -333,6 +345,8 @@ window.PROJECTS = [
 
   {
     id: "timer-555",
+    unit: "ac",
+    classes: [],
     title: "555 timer blinker",
     level: "Intermediate",
     topic: "Timers",
@@ -345,7 +359,7 @@ window.PROJECTS = [
     ],
     theory: `
       <p>The 555 timer watches the voltage on a capacitor. In <b>astable</b> mode, the capacitor charges through R1 and R2 until it reaches ⅔ of the supply; the chip then flips its output low and discharges the capacitor through R2 until it falls to ⅓. Then the cycle repeats, forever.</p>
-      <p>This is project 6 running on a loop: the same RC charging curve, with the chip doing the button-pressing for you. The output on pin 3 is a square wave.</p>`,
+      <p>This is the capacitor timing project running on a loop: the same RC charging curve, with the chip doing the button-pressing for you. The output on pin 3 is a square wave.</p>`,
     formula: {
       eq: "f = 1.44 ÷ ((R1 + 2 × R2) × C)",
       note: "1.44 ÷ ((10 kΩ + 94 kΩ) × 10 µF) ≈ 1.4 blinks per second.",
@@ -397,6 +411,8 @@ window.PROJECTS = [
 
   {
     id: "logic-gates",
+    unit: "digital",
+    classes: ["CPE 271", "EE 251"],
     title: "Logic gates",
     level: "Intermediate",
     topic: "Digital logic",
@@ -465,6 +481,8 @@ window.PROJECTS = [
   /* ───────────────────────── ADVANCED ───────────────────────── */
   {
     id: "sr-latch",
+    unit: "digital",
+    classes: ["CPE 271"],
     title: "A one-bit memory (SR latch)",
     level: "Advanced",
     topic: "Flip-flops",
@@ -531,6 +549,8 @@ window.PROJECTS = [
 
   {
     id: "binary-counter",
+    unit: "digital",
+    classes: ["CPE 271"],
     title: "4-bit binary counter",
     level: "Advanced",
     topic: "Counters",
@@ -542,15 +562,15 @@ window.PROJECTS = [
       "How to connect one chip's output to another's input",
     ],
     theory: `
-      <p>A counter chip is a row of flip-flops (project 9) wired so the stored number goes up by one on every clock pulse. With four outputs it counts 0000 to 1111, which is 0 to 15, then rolls over to zero.</p>
+      <p>A counter chip is a row of flip-flops (see the latch and flip-flop projects) wired so the stored number goes up by one on every clock pulse. With four outputs it counts 0000 to 1111, which is 0 to 15, then rolls over to zero.</p>
       <p>Each output is one binary digit with a weight: QA = 1, QB = 2, QC = 4, QD = 8. Add the weights of the lit LEDs to read the number. Notice that QA toggles on every pulse, QB at half that rate, QC at a quarter: each output divides the frequency by two.</p>`,
     formula: {
       eq: "Value = 8·QD + 4·QC + 2·QB + 1·QA",
       note: "LEDs showing on-off-on-on (QD…QA) mean 8 + 0 + 2 + 1 = 11.",
     },
-    parts: ["5 V DC supply", "555 blinker from project 7", "4-bit binary counter IC (74HC161)", "Resistor, 330 Ω × 4", "LED × 4"],
+    parts: ["5 V DC supply", "555 blinker from the 555 project", "4-bit binary counter IC (74HC161)", "Resistor, 330 Ω × 4", "LED × 4"],
     draw(s) {
-      const c = s.ic(60, 60, 80, "555", [], ["OUT|3"], { sub: "clock (project 7)" });
+      const c = s.ic(60, 60, 80, "555", [], ["OUT|3"], { sub: "clock (555 project)" });
       const u = s.ic(270, 60, 130, "74HC161",
         ["CLK|2", "CLR|1", "LOAD|9", "ENP|7", "ENT|10"], ["QA|14", "QB|13", "QC|12", "QD|11"], { pitch: 40 });
       s.wire(c.OUT, u.CLK);
@@ -570,7 +590,7 @@ window.PROJECTS = [
     },
     size: [660, 310],
     steps: [
-      "Rebuild the 555 blinker from project 7 on a 5 V supply. Check it still blinks.",
+      "Rebuild the 555 blinker from the 555 project on a 5 V supply. Check it still blinks.",
       "Place the counter chip. Wire pin 16 to + and pin 8 to −.",
       "Wire the 555's pin 3 to the counter's pin 2 (CLK).",
       "Wire pins 1 (CLR), 9 (LOAD), 7 (ENP) and 10 (ENT) all to the + rail. This tells the chip: do not clear, do not load, do count.",
@@ -595,6 +615,8 @@ window.PROJECTS = [
 
   {
     id: "seven-segment",
+    unit: "digital",
+    classes: ["CPE 271"],
     title: "Seven-segment display",
     level: "Advanced",
     topic: "Displays",
@@ -656,7 +678,7 @@ window.PROJECTS = [
     ],
     next: [
       "Work out the patterns for the letters A, b, C, d, E and F and spell a word.",
-      "Add a BCD-to-seven-segment decoder (such as a 4511) and drive it from the counter in project 10 to make a 0–9 display.",
+      "Add a BCD-to-seven-segment decoder (such as a 4511) and drive it from the binary counter project to make a 0–9 display.",
     ],
     quiz: {
       q: "Which single segment do you turn off to change an 8 into a 0?",
@@ -666,6 +688,8 @@ window.PROJECTS = [
 
   {
     id: "arduino-traffic-light",
+    unit: "micro",
+    classes: ["CPE 310"],
     title: "Arduino traffic light",
     level: "Advanced",
     topic: "Microcontrollers",
@@ -678,7 +702,7 @@ window.PROJECTS = [
     ],
     theory: `
       <p>A microcontroller is a small computer on a chip. Instead of choosing resistors and capacitors to set behaviour, you write a program. Its pins can be set HIGH (5 V) or LOW (0 V) by code, so each one can drive an LED through a resistor exactly as a logic gate did.</p>
-      <p>An Arduino sketch has two parts. <code>setup()</code> runs once at power-on. <code>loop()</code> then runs again and again forever. Compare this to project 7: changing the blink speed there meant swapping parts; here you change one number.</p>`,
+      <p>An Arduino sketch has two parts. <code>setup()</code> runs once at power-on. <code>loop()</code> then runs again and again forever. Compare this to the 555 blinker: changing the blink speed there meant swapping parts; here you change one number.</p>`,
     formula: {
       eq: "R = (5 V − 2 V) ÷ 0.014 A ≈ 220 Ω per LED",
       note: "Keep each pin under 20 mA. Never connect an LED to a pin without a resistor.",
@@ -739,7 +763,7 @@ void loop() {
     ],
     next: [
       "Add a button on D5 (with a 10 kΩ pull-down) as a pedestrian request that shortens the green.",
-      "Rewrite project 7 in code: blink one LED and change the speed with a single number.",
+      "Rewrite the 555 blinker in code: blink one LED and change the speed with a single number.",
       "Make the yellow LED flash three times before red using a for loop.",
     ],
     quiz: {

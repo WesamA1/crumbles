@@ -1,6 +1,19 @@
 /* Crumbles — page rendering and progress tracking. No build step, no dependencies. */
 (function () {
-  const COURSE = (window.PROJECTS || []).map((p, i) => ({ ...p, num: i + 1, club: false }));
+  const UNITS = window.UNITS || [];
+  const unitIndex = (p) => { const i = UNITS.findIndex((u) => u.id === p.unit); return i < 0 ? UNITS.length : i; };
+  const ordered = (window.PROJECTS || [])
+    .map((p, i) => ({ p, i }))
+    .sort((a, b) => unitIndex(a.p) - unitIndex(b.p) || a.i - b.i)
+    .map(({ p }) => p);
+  // A project with `after: "<id>"` is placed directly after that project.
+  ordered.filter((p) => p.after).forEach((p) => {
+    ordered.splice(ordered.indexOf(p), 1);
+    const at = ordered.findIndex((x) => x.id === p.after);
+    ordered.splice(at < 0 ? ordered.length : at + 1, 0, p);
+  });
+  const COURSE = ordered.map((p, i) => ({ classes: [], ...p, num: i + 1, club: false }));
+  const CLASSES = window.CLASSES || [];
   const CLUB = (window.CLUB_PROJECTS || []).map((p) => ({ level: "Beginner", ...p, club: true }));
   const ALL = COURSE.concat(CLUB);
   const LEVELS = ["Beginner", "Intermediate", "Advanced"];
@@ -38,9 +51,9 @@
         </div>
         <h3>${esc(p.title)}</h3>
         <p>${esc(p.summary)}</p>
-        <ul class="chips">${parts}${more}</ul>
+        ${(p.classes || []).length ? `<ul class="chips classes">${p.classes.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : `<ul class="chips">${parts}${more}</ul>`}
         <div class="card-foot">
-          <span>${esc(p.topic || "")}</span>
+          <span>${esc(p.lab || p.topic || "")}</span>
           <span>${p.author ? "by " + esc(p.author) : esc(p.time || "")}</span>
         </div>
       </a>`;
@@ -49,22 +62,27 @@
   function renderHome() {
     const root = $("#course");
     if (!root) return;
-    let filter = "All";
+    let filter = "All", cls = "All";
 
     const draw = () => {
-      const show = (p) => filter === "All" || p.level === filter;
-      root.innerHTML = LEVELS.filter((l) => filter === "All" || l === filter).map((l) => {
-        const list = COURSE.filter((p) => p.level === l);
-        const n = list.filter((p) => done.has(p.id)).length;
+      const show = (p) => (filter === "All" || p.level === filter) && (cls === "All" || (p.classes || []).includes(cls));
+      const groups = UNITS.length ? UNITS : [{ id: undefined, title: "Projects" }];
+      const html = groups.map((u) => {
+        const all = COURSE.filter((p) => !UNITS.length || p.unit === u.id);
+        const list = all.filter(show);
+        if (!list.length) return "";
+        const n = all.filter((p) => done.has(p.id)).length;
         return `
-          <section class="level ${levelClass(l)}">
+          <section class="level unit">
             <header class="level-head">
-              <h2>${l}</h2>
-              <span class="level-count">${n} / ${list.length} done</span>
+              <h2>${esc(u.title)}</h2>
+              <span class="level-count">${n} / ${all.length} done</span>
             </header>
+            ${u.blurb ? `<p class="unit-blurb">${esc(u.blurb)}</p>` : ""}
             <div class="grid">${list.map(card).join("")}</div>
           </section>`;
       }).join("");
+      root.innerHTML = html || `<div class="empty"><h3>No projects match these filters</h3><p>Try a different class or difficulty.</p></div>`;
 
       const clubList = CLUB.filter(show);
       $("#club-grid").innerHTML = clubList.length
@@ -88,15 +106,23 @@
       }
     };
 
-    $("#filters").innerHTML = ["All"].concat(LEVELS)
-      .map((l) => `<button type="button" class="chip-btn" data-l="${l}" aria-pressed="${l === "All"}">${l}</button>`).join("");
-    $("#filters").addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      filter = b.dataset.l;
-      document.querySelectorAll("#filters button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-      draw();
-    });
+    const chips = (el, items, labelAll, set) => {
+      el.innerHTML = ["All"].concat(items)
+        .map((l) => `<button type="button" class="chip-btn" data-l="${l}" aria-pressed="${l === "All"}">${l === "All" ? labelAll : l}</button>`).join("");
+      el.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        set(b.dataset.l);
+        el.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+        draw();
+      });
+    };
+    chips($("#filters"), LEVELS, "All levels", (v) => (filter = v));
+    const used = CLASSES.filter((c) => COURSE.some((p) => (p.classes || []).includes(c)));
+    if (used.length) chips($("#class-filters"), used, "All classes", (v) => (cls = v));
+    else $("#class-filters").hidden = true;
+    const want = new URLSearchParams(location.search).get("class");
+    if (want && used.includes(want)) { const b = $(`#class-filters [data-l="${want}"]`); if (b) b.click(); }
     draw();
   }
 
@@ -135,7 +161,9 @@
           ${p.topic ? `<span>${esc(p.topic)}</span>` : ""}
           ${p.time ? `<span>${esc(p.time)}</span>` : ""}
           ${p.author ? `<span>by ${esc(p.author)}</span>` : ""}
+          ${(p.classes || []).map((c) => `<a class="class-tag" href="index.html?class=${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}
         </div>
+        ${p.lab ? `<p class="lab-ref">Companion to ${esc(p.lab)}</p>` : ""}
         <h1>${p.club ? "" : `<span class="p-num">${pad(p.num)}</span>`}${esc(p.title)}</h1>
         <p class="lede">${esc(p.summary)}</p>
       </header>
@@ -143,6 +171,7 @@
       <div class="p-body">
         <article>
           ${section("What you'll learn", list(p.learn, "ul", "learn"))}
+          ${section("Before the lab", p.prelab ? list(p.prelab, "ul", "learn") : "")}
           ${section("The idea", (p.theory || "") + (p.formula ? `
             <div class="formula"><div class="eq">${p.formula.eq}</div>${p.formula.note ? `<div class="eq-note">${p.formula.note}</div>` : ""}</div>` : ""))}
           ${section(sch ? "Schematic" : "The circuit", figure)}
@@ -153,7 +182,9 @@
             <div class="code"><button type="button" class="copy" id="copy">Copy</button><pre><code id="code">${esc(p.code)}</code></pre></div>`) : ""}
           ${section("What should happen", p.expect ? `<p class="expect">${esc(p.expect)}</p>` : "")}
           ${section("If it doesn't work", list(p.fix, "ul", "fix"))}
+          ${section("Record and analyse", list(p.record, "ul", "learn"))}
           ${section("Try next", list(p.next, "ul", "next"))}
+          ${p.refs ? section("Where this shows up in class", list(p.refs, "ul", "learn")) : ""}
           ${p.quiz ? section("Check yourself", `
             <details class="quiz"><summary>${p.quiz.q}</summary><p>${p.quiz.a}</p></details>`) : ""}
         </article>

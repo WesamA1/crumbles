@@ -17,6 +17,16 @@
     sw: { a: -14, b: 14, off: 24,
       d: '<circle class="s hole" cx="-14" cy="0" r="3"/><circle class="s hole" cx="14" cy="0" r="3"/>' +
          '<path class="s" d="M-11,-2 L12,-13"/>' },
+    ind: { a: -20, b: 20, off: 20,
+      d: '<path class="s" d="M-20,0 a5,5 0 0 1 10,0 a5,5 0 0 1 10,0 a5,5 0 0 1 10,0 a5,5 0 0 1 10,0"/>' },
+    diode: { a: -10, b: 8, off: 24,
+      d: '<polygon class="s solid" points="-10,-10 -10,10 8,0"/><path class="s" d="M8,-10 V10"/>' },
+    zener: { a: -10, b: 8, off: 24,
+      d: '<polygon class="s solid" points="-10,-10 -10,10 8,0"/><path class="s" d="M4,-13 L8,-10 V10 L12,13"/>' },
+    src: { a: -15, b: 15, off: 30,
+      d: '<circle class="s chip" cx="0" cy="0" r="15"/><path class="s thin2" d="M-8,0 q4,-9 8,0 t8,0"/>' },
+    pot: { a: -20, b: 20, off: 20,
+      d: '<path class="s" d="M-20,0 l3.3,-7 6.7,14 6.7,-14 6.7,14 6.7,-14 6.7,14 3.3,-7"/>' },
     btn: { a: -14, b: 14, off: 30,
       d: '<circle class="s hole" cx="-14" cy="0" r="3"/><circle class="s hole" cx="14" cy="0" r="3"/>' +
          '<path class="s" d="M-14,-9 H14 M0,-9 V-18 M-6,-18 H6"/>' },
@@ -117,14 +127,15 @@
   // Logic gate: type = and | nand | or | not. Returns { a, b, out }.
   P.gate = function (type, x, y, label) {
     let body;
-    if (type === "or") body = `<path class="s chip" d="M0,-16 q20,0 34,16 q-14,16 -34,16 q8,-16 0,-32 z"/>`;
+    if (type === "xor") body = `<path class="s chip" d="M0,-16 q20,0 34,16 q-14,16 -34,16 q8,-16 0,-32 z"/><path class="s" d="M-6,-16 q8,16 0,32"/>`;
+    else if (type === "or") body = `<path class="s chip" d="M0,-16 q20,0 34,16 q-14,16 -34,16 q8,-16 0,-32 z"/>`;
     else if (type === "not") body = `<path class="s chip" d="M0,-14 L28,0 L0,14 z"/>`;
     else body = `<path class="s chip" d="M0,-16 h16 a16,16 0 0 1 0,32 h-16 z"/>`;
     const bubble = type === "nand" || type === "not";
-    const tip = type === "or" ? 34 : type === "not" ? 28 : 32;
+    const tip = type === "or" || type === "xor" ? 34 : type === "not" ? 28 : 32;
     const ins = type === "not"
       ? '<path class="w" d="M-14,0 H0"/>'
-      : `<path class="w" d="M-14,-8 H${type === "or" ? 3 : 0} M-14,8 H${type === "or" ? 3 : 0}"/>`;
+      : `<path class="w" d="M-14,-8 H${type === "or" ? 3 : type === "xor" ? -3 : 0} M-14,8 H${type === "or" ? 3 : type === "xor" ? -3 : 0}"/>`;
     this.add(
       `<g transform="translate(${x},${y})">${ins}${body}` +
       (bubble ? `<circle class="s hole" cx="${tip + 4}" cy="0" r="4"/>` : "") +
@@ -134,6 +145,43 @@
     return type === "not"
       ? { a: [x - 14, y], out: [x + 54, y] }
       : { a: [x - 14, y - 8], b: [x - 14, y + 8], out: [x + 54, y] };
+  };
+
+  // MOSFET centred at x,y. type = "n" | "p" (p has a gate bubble and its source on top).
+  P.mos = function (type, x, y, label) {
+    const p = type === "p";
+    this.add(
+      `<g transform="translate(${x},${y})">` +
+      `<path class="w" d="M-30,0 H${p ? -20 : -12} M10,-30 V-9 H-6 M10,30 V9 H-6"/>` +
+      (p ? '<circle class="s hole" cx="-16" cy="0" r="4"/>' : "") +
+      '<path class="s" d="M-12,-11 V11"/><path class="s thick" d="M-6,-14 V14"/></g>'
+    );
+    if (label) this.text(x + 20, y + 4, label, "start");
+    const top = [x + 10, y - 30], bot = [x + 10, y + 30];
+    return p ? { G: [x - 30, y], S: top, D: bot } : { G: [x - 30, y], D: top, S: bot };
+  };
+
+  // Op-amp with its left edge at x, centred on y. plusTop puts the + input on top.
+  P.opamp = function (x, y, label, plusTop) {
+    this.add(
+      `<g transform="translate(${x},${y})">` +
+      '<path class="w" d="M-14,-14 H0 M-14,14 H0 M56,0 H70"/>' +
+      '<path class="s chip" d="M0,-30 L56,0 L0,30 z"/></g>'
+    );
+    this.text(x + 9, y - 10, plusTop ? "+" : "−", "middle", "pin");
+    this.text(x + 9, y + 18, plusTop ? "−" : "+", "middle", "pin");
+    if (label) this.text(x + 24, y + 44, label, "middle", "note");
+    const a = [x - 14, y - 14], b = [x - 14, y + 14];
+    return plusTop ? { non: a, inv: b, out: [x + 70, y] } : { inv: a, non: b, out: [x + 70, y] };
+  };
+
+  // Wiper arrow for a pot drawn with part("pot", ...). Returns the wiper point.
+  P.wiper = function (x, y, dx, dy) {
+    const tx = x + dx * 9, ty = y + dy * 9, wx = x + dx * 30, wy = y + dy * 30;
+    const px = -dy * 4, py = dx * 4;
+    this.add(`<path class="w" d="M${wx},${wy} L${tx},${ty}"/>` +
+      `<polygon class="s solid" points="${tx},${ty} ${tx + dx * 8 + px},${ty + dy * 8 + py} ${tx + dx * 8 - px},${ty + dy * 8 - py}"/>`);
+    return [wx, wy];
   };
 
   P.gnd = function (x, y) {

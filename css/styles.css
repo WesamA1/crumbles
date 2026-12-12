@@ -117,6 +117,16 @@ main { max-width: var(--wrap); margin: 0 auto; padding: 0 20px 64px; }
 .empty h3 { font: 700 1.2rem var(--display); color: var(--text); margin: 0 0 6px; }
 .empty p { margin: 0 auto; max-width: 56ch; }
 
+/* units and class tags */
+.class-filters { margin: -4px 0 8px; }
+.class-filters .chip-btn[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); }
+.level.unit .level-head h2 { border-left-color: var(--gold); font-size: 1.3rem; }
+.unit-blurb { color: var(--muted); margin: -6px 0 16px; max-width: 70ch; }
+.chips.classes li { color: var(--blue); background: rgba(90, 169, 255, .1); }
+.class-tag { font: 500 .72rem var(--mono); color: var(--blue); background: rgba(90, 169, 255, .1); padding: 3px 9px; border-radius: 99px; text-decoration: none; }
+.class-tag:hover { background: rgba(90, 169, 255, .22); }
+.lab-ref { font: 500 .8rem var(--mono); color: var(--blue); margin: 0 0 8px; }
+
 /* ── project page ── */
 .project { padding-top: 28px; }
 .crumbs { font: .8rem var(--mono); color: var(--muted); display: flex; gap: 8px; margin-bottom: 18px; }
@@ -165,6 +175,7 @@ table.truth th { background: var(--panel-2); color: var(--gold); font-weight: 50
 .sch .w, .sch .s { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sch .s.thin { stroke-width: 1.4; stroke: var(--led, var(--gold)); }
 .sch .s.thick { stroke-width: 4; }
+.sch .s.thin2 { stroke-width: 1.6; }
 .sch .s.led { fill: var(--led, var(--gold)); stroke: var(--led, var(--gold)); }
 .sch .s.solid { fill: var(--ink); }
 .sch .s.hole { fill: var(--board); }

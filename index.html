@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Crumbles · Electronics projects for CRUMB</title>
-  <meta name="description" content="Learn electronics by building real circuits in the CRUMB Circuit Simulator. Twelve guided projects from your first LED to an Arduino.">
+  <meta name="description" content="Learn electronics by building real circuits in the CRUMB Circuit Simulator. A guided, class-tagged course from your first LED to an Arduino.">
   <link rel="icon" href="assets/ieee-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,7 +29,7 @@
       <div class="hero-text">
         <p class="eyebrow">Electronics, one breadboard at a time</p>
         <h1>Learn circuits by building them in <em>CRUMB</em>.</h1>
-        <p class="lede">Twelve guided projects that take you from lighting your first LED to programming an Arduino. No parts to buy and nothing to burn out: every build runs in the CRUMB Circuit Simulator.</p>
+        <p class="lede">A guided course that takes you from lighting your first LED to op-amps, transistors, logic and Arduino, with every project tagged to the class it supports. No parts to buy and nothing to burn out: every build runs in the CRUMB Circuit Simulator.</p>
         <div class="hero-actions">
           <a class="btn" id="continue" href="#course">Start with project 01 →</a>
           <a class="btn ghost" href="guide.html">New to CRUMB?</a>
@@ -46,6 +46,7 @@
       <h2 class="toolbar-title">The course</h2>
       <div id="filters" class="filters" role="group" aria-label="Filter by difficulty"></div>
     </div>
+    <div id="class-filters" class="filters class-filters" role="group" aria-label="Filter by class"></div>
 
     <div id="course"></div>
 
@@ -64,7 +65,11 @@
   </footer>
 
   <script src="js/schematic.js"></script>
+  <script src="js/units.js"></script>
   <script src="js/projects.js"></script>
+  <script src="js/projects-analog.js"></script>
+  <script src="js/projects-devices.js"></script>
+  <script src="js/projects-digital.js"></script>
   <script src="js/club-projects.js"></script>
   <script src="js/app.js"></script>
 </body>
