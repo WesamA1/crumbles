@@ -22,14 +22,16 @@ window.PROJECTS.push(
       eq: "I = (V<sub>S</sub> − V<sub>D</sub>) ÷ R &nbsp;·&nbsp; r<sub>f</sub> = ΔV<sub>D</sub> ÷ ΔI",
       note: "Take the slope between two points where the diode is clearly on.",
     },
-    parts: ["Adjustable DC supply (0 to 5 V)", "Silicon diode (search “diode”, e.g. 1N4148)", "Resistor, 470 Ω", "Multimeter"],
+    parts: ["Adjustable DC supply (0 to 5 V)", "Diode", "Resistor, 470 Ω", "Scope (used as a voltmeter)"],
     draw(s) {
       s.part("bat", 80, 60, 80, 200, "0–5 V", { side: -1 });
       s.part("res", 80, 60, 260, 60, "R 470 Ω");
       s.part("diode", 260, 60, 260, 200, "D1");
       s.wire([260, 200], [80, 200]).wire([260, 60], [330, 60]).dot([260, 60]);
       s.term(330, 60, "VD");
+      s.flow(9.1, [80, 200], [80, 60], [260, 60], [260, 200], [80, 200]).amp(170, 86, "9.1 mA");
     },
+    flowNote: "Shown with the supply at 5 V.",
     size: [440, 250],
     steps: [
       "Wire the supply +, the 470 Ω resistor and the diode in series, with the diode's stripe (cathode) toward the supply −.",
@@ -120,7 +122,7 @@ window.PROJECTS.push(
     level: "Intermediate",
     topic: "Diodes",
     time: "30 min",
-    summary: "Hold a steady 5.1 V from a 9 V battery, and find the load that breaks it.",
+    summary: "Hold a steady 5.1 V from a 9 V supply, and find the load that breaks it.",
     learn: [
       "How a Zener diode conducts in reverse at a fixed voltage",
       "How the series resistor and Zener share the work",
@@ -133,7 +135,7 @@ window.PROJECTS.push(
       eq: "I<sub>S</sub> = (9 − 5.1) ÷ 220 ≈ 17.7 mA &nbsp;·&nbsp; I<sub>Z</sub> = I<sub>S</sub> − I<sub>load</sub>",
       note: "Regulation holds while I<sub>load</sub> stays below I<sub>S</sub>: here, loads above about 290 Ω.",
     },
-    parts: ["9 V battery", "Zener diode, 5.1 V", "Resistor, 220 Ω", "Load resistors: 1 kΩ, 470 Ω, 220 Ω", "Multimeter"],
+    parts: ["DC power supply, set to 9 V", "Zener diode (set its voltage to 5.1 V)", "Resistor, 220 Ω", "Load resistors: 1 kΩ, 470 Ω, 220 Ω", "Scope (used as a voltmeter)"],
     draw(s) {
       s.part("bat", 80, 60, 80, 220, "9 V", { side: -1 });
       s.part("res", 80, 60, 240, 60, "RS 220 Ω");
@@ -141,11 +143,15 @@ window.PROJECTS.push(
       s.part("res", 370, 60, 370, 220, "RL\n1 kΩ");
       s.wire([240, 60], [440, 60]).term(440, 60, "Vout");
       s.wire([370, 220], [80, 220]).dot([240, 60], [370, 60], [240, 220]);
+      s.flow(17.7, [240, 220], [80, 220], [80, 60], [240, 60]).amp(160, 86, "17.7 mA");
+      s.flow(12.6, [240, 60], [240, 220]).amp(231, 146, "12.6 mA", "end");
+      s.flow(5.1, [240, 60], [370, 60], [370, 220], [240, 220]).amp(361, 146, "5.1 mA", "end");
     },
+    flowNote: "Shown with the 1 kΩ load.",
     size: [540, 270],
     steps: [
-      "Connect battery + to the 220 Ω resistor.",
-      "Connect the Zener from the resistor's other leg to battery −, with the stripe (cathode) on the resistor side. It is meant to be reverse-biased.",
+      "Connect supply + to the 220 Ω resistor.",
+      "Connect the Zener from the resistor's other leg to supply −, with the stripe (cathode) on the resistor side. It is meant to be reverse-biased.",
       "Run the simulation with no load and measure the output.",
       "Add the 1 kΩ load across the Zener and measure again.",
       "Swap the load for 470 Ω, then 220 Ω, measuring each time.",
@@ -157,7 +163,7 @@ window.PROJECTS.push(
       "Output 9 V? The Zener is not connected across the output.",
     ],
     next: [
-      "Replace the battery with an adjustable supply and sweep it from 6 V to 12 V with the 1 kΩ load. How much does the output move?",
+      "Replace the supply with an adjustable supply and sweep it from 6 V to 12 V with the 1 kΩ load. How much does the output move?",
       "Feed the rectifier from the previous project into this regulator to make a small power supply.",
     ],
     quiz: {
@@ -187,7 +193,7 @@ window.PROJECTS.push(
       eq: "OR: Y ≈ V<sub>high</sub> − 0.7 V &nbsp;·&nbsp; AND: Y ≈ V<sub>low</sub> + 0.7 V",
       note: "With 5 V logic: an OR output of about 4.3 V for HIGH, an AND output of about 0.7 V for LOW.",
     },
-    parts: ["5 V supply", "Silicon diode × 4", "Resistor, 1 kΩ × 2", "Slide switch × 2 (or jumper wires)", "Multimeter"],
+    parts: ["5 V supply", "Silicon diode × 4", "Resistor, 1 kΩ × 2", "Slide switch × 2 (or jumper wires)", "Scope (used as a voltmeter)"],
     draw(s) {
       s.text(150, 28, "OR", "middle", "rail");
       s.part("diode", 70, 70, 210, 70, "D1");
@@ -253,7 +259,7 @@ window.PROJECTS.push(
       eq: "I<sub>B</sub> = (V<sub>in</sub> − V<sub>BE</sub>) ÷ R<sub>B</sub> &nbsp;·&nbsp; I<sub>C</sub> = (9 − V<sub>C</sub>) ÷ R<sub>C</sub> &nbsp;·&nbsp; β = I<sub>C</sub> ÷ I<sub>B</sub>",
       note: "β is only meaningful in the active region.",
     },
-    parts: ["9 V battery", "NPN transistor", "Resistor, 47 kΩ (base)", "Resistor, 1 kΩ (collector)", "Potentiometer, 10 kΩ", "Multimeter"],
+    parts: ["DC power supply, set to 9 V", "NPN transistor", "Resistor, 47 kΩ (base)", "Resistor, 1 kΩ (collector)", "Potentiometer, 10 kΩ", "Scope (used as a voltmeter)"],
     draw(s) {
       s.vcc(120, 100, "+9 V");
       s.part("pot", 120, 100, 120, 260, "10 kΩ\npot", { side: -1 }).gnd(120, 260);
@@ -270,7 +276,7 @@ window.PROJECTS.push(
     size: [500, 300],
     steps: [
       "Place the transistor. Emitter to ground; collector through 1 kΩ to +9 V.",
-      "Wire the potentiometer across the battery and connect its wiper through the 47 kΩ resistor to the base.",
+      "Wire the potentiometer across the supply and connect its wiper through the 47 kΩ resistor to the base.",
       "Run the simulation with the pot at zero. Measure V<sub>in</sub> (the wiper), V<sub>BE</sub> and V<sub>C</sub>.",
       "Raise V<sub>in</sub> in steps of about 0.5 V up to 3 V, then in 1 V steps to 9 V. Record the same three voltages each time.",
       "For each row calculate I<sub>B</sub>, I<sub>C</sub> and their ratio.",
@@ -312,7 +318,7 @@ window.PROJECTS.push(
       eq: "V<sub>B</sub> ≈ 9 × 10 ÷ 57 ≈ 1.6 V &nbsp;·&nbsp; I<sub>C</sub> ≈ (V<sub>B</sub> − 0.7) ÷ R<sub>E</sub> ≈ 1.9 mA &nbsp;·&nbsp; Gain ≈ −R<sub>C</sub> ÷ R<sub>E</sub> ≈ −4.7",
       note: "The collector should rest near 4.9 V, about the middle of the supply.",
     },
-    parts: ["9 V battery", "NPN transistor", "Resistors: 47 kΩ, 10 kΩ, 2.2 kΩ, 470 Ω", "Capacitor, 1 µF", "Signal generator", "Oscilloscope"],
+    parts: ["DC power supply, set to 9 V", "NPN transistor", "Resistors: 47 kΩ, 10 kΩ, 2.2 kΩ, 470 Ω", "Capacitor, 1 µF", "Signal generator", "Oscilloscope"],
     draw(s) {
       s.wire([250, 50], [350, 50]).vcc(300, 50, "+9 V").dot([300, 50]);
       s.part("res", 250, 50, 250, 190, "R1\n47 kΩ", { side: -1 });
@@ -337,6 +343,7 @@ window.PROJECTS.push(
     expect: "At rest: base about 1.5 V, emitter about 0.85 V, collector about 5 V. With the signal: the collector swings about 4.5 times the input, inverted, riding on the 5 V resting level.",
     fix: [
       "Collector stuck at 9 V? The transistor is off: check R1 and the base connection.",
+      "CRUMB reports a short circuit with the signal generator connected? Its ground and the DC supply's ground can clash. Disconnect the generator's ground lead and try again.",
       "Collector stuck near the emitter voltage? R2 is missing, so the transistor is saturated.",
       "Output looks flattened on one side? The input is too large. Reduce it.",
     ],
@@ -371,7 +378,7 @@ window.PROJECTS.push(
       eq: "Off: V<sub>GS</sub> &lt; V<sub>T</sub> &nbsp;·&nbsp; On: R<sub>on</sub> ≈ V<sub>DS</sub> ÷ I<sub>D</sub>",
       note: "For small N-channel MOSFETs, V<sub>T</sub> is typically between 1 and 3 V.",
     },
-    parts: ["5 V supply", "N-channel MOSFET (search “MOSFET”, e.g. 2N7000)", "LED", "Resistor, 220 Ω", "Potentiometer, 10 kΩ", "Multimeter"],
+    parts: ["5 V supply", "N-channel MOSFET", "LED", "Resistor, 220 Ω", "Potentiometer, 10 kΩ", "Scope (used as a voltmeter)"],
     draw(s) {
       s.vcc(140, 120);
       s.part("pot", 140, 120, 140, 280, "10 kΩ\npot", { side: -1 }).gnd(140, 280);
@@ -383,7 +390,9 @@ window.PROJECTS.push(
       s.part("res", 340, 40, 340, 110, "220 Ω");
       s.part("led", 340, 110, 340, 170, "", { color: RED });
       s.gnd(340, 230);
+      s.flow(13, [340, 40], [340, 230]).amp(331, 84, "13 mA", "end");
     },
+    flowNote: "Shown with the gate at 5 V. No current flows in the gate.",
     size: [470, 320],
     steps: [
       "Place the MOSFET. Source to ground.",
@@ -392,7 +401,7 @@ window.PROJECTS.push(
       "Run the simulation with the pot at zero, then raise the gate voltage slowly.",
       "Note the gate voltage at which the LED first glows. That is close to the threshold voltage.",
       "Turn the gate up to 5 V. Measure the drain-to-source voltage and the LED current, and calculate R<sub>on</sub>.",
-      "Put the multimeter in series with the gate wire on a current range.",
+      "Switch on the current view and look at the gate wire.",
     ],
     expect: "The LED is dark at low gate voltages, begins to glow somewhere around 2 V and is fully bright well before 5 V. Fully on, the drain sits a few tens of millivolts above ground. The gate current reads zero.",
     fix: [
@@ -430,7 +439,7 @@ window.PROJECTS.push(
       eq: "V<sub>out</sub> = V<sub>DD</sub> − I<sub>D</sub> × R<sub>D</sub>",
       note: "Output LOW is never quite 0 V: it is the divider formed by R<sub>on</sub> and R<sub>D</sub>.",
     },
-    parts: ["5 V supply", "N-channel MOSFET", "Resistor, 2.2 kΩ", "Potentiometer, 10 kΩ", "Multimeter or oscilloscope"],
+    parts: ["5 V supply", "N-channel MOSFET", "Resistor, 2.2 kΩ", "Potentiometer, 10 kΩ", "Scope"],
     draw(s) {
       s.vcc(140, 100);
       s.part("pot", 140, 100, 140, 260, "10 kΩ\npot", { side: -1 }).gnd(140, 260);
@@ -488,7 +497,7 @@ window.PROJECTS.push(
       eq: "Switching point ≈ V<sub>DD</sub> ÷ 2 (for matched transistors)",
       note: "Supply current peaks at the switching point and is close to zero either side.",
     },
-    parts: ["5 V supply", "N-channel MOSFET", "P-channel MOSFET (or a CMOS transistor array such as CD4007)", "Potentiometer, 10 kΩ", "Multimeter"],
+    parts: ["5 V supply", "N-channel MOSFET", "P-channel MOSFET", "Potentiometer, 10 kΩ", "Scope (used as a voltmeter)"],
     draw(s) {
       s.vcc(330, 40);
       const p = s.mos("p", 320, 90, "PMOS");
@@ -505,14 +514,14 @@ window.PROJECTS.push(
       "Join the two gates. That junction is the input.",
       "Drive the input from a potentiometer wired across the supply.",
       "Run the simulation. Sweep the input from 0 to 5 V in 0.5 V steps, with extra points near 2.5 V. Record V<sub>out</sub>.",
-      "Put the multimeter in series with the +5 V connection on a current range and repeat the sweep, watching the supply current.",
+      "Switch on the current view and repeat the sweep, watching the wire from +5 V to the PMOS.",
       "Plot both curves against V<sub>in</sub>.",
     ],
     expect: "The output sits at exactly 5 V for low inputs and exactly 0 V for high inputs, with a very steep drop near the middle. Supply current is zero at both ends and shows a single peak during the drop.",
     fix: [
       "Output stuck at one rail? Check the PMOS source is on +5 V and the NMOS source on ground, not the other way round.",
       "Large current at all inputs? The two transistors are the same type, or one is wired drain-for-source.",
-      "If CRUMB lists only one MOSFET type, look for a CMOS inverter IC and probe it instead.",
+      "Both transistors must be set up as their own type: check you picked the P-channel part for the top one.",
     ],
     next: [
       "Compare this curve with the NMOS inverter's. List three ways it is better.",

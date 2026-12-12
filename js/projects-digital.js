@@ -22,7 +22,7 @@ window.PROJECTS.push(
       eq: "SUM = A XOR B &nbsp;·&nbsp; CARRY = A AND B",
       note: "It is a “half” adder because it has no input for a carry arriving from a previous column.",
     },
-    parts: ["5 V supply", "XOR gate IC (search “XOR”)", "AND gate IC", "Slide switch × 2", "Resistor, 10 kΩ × 2", "LED × 2", "Resistor, 470 Ω × 2"],
+    parts: ["5 V supply", "XOR gate IC, 74HC86", "AND gate IC, 74HC08", "Slide switch × 2", "Resistor, 10 kΩ × 2", "LED × 2", "Resistor, 470 Ω × 2"],
     draw(s) {
       const x = s.gate("xor", 250, 80, "XOR");
       const a = s.gate("and", 250, 180, "AND");
@@ -80,7 +80,7 @@ window.PROJECTS.push(
       eq: "Y = (A AND NOT S) OR (B AND S)",
       note: "S = 0 selects A. S = 1 selects B.",
     },
-    parts: ["5 V supply", "AND gate IC", "OR gate IC", "NOT gate (inverter) IC", "Slide switch × 3", "Resistor, 10 kΩ × 3", "LED and 470 Ω resistor"],
+    parts: ["5 V supply", "AND gate IC, 74HC08", "OR gate IC, 74HC32", "NOT gate (inverter) IC", "Slide switch × 3", "Resistor, 10 kΩ × 3", "LED and 470 Ω resistor"],
     draw(s) {
       const n = s.gate("not", 160, 110);
       const g1 = s.gate("and", 270, 70);
@@ -137,37 +137,43 @@ window.PROJECTS.push(
     ],
     theory: `
       <p>The SR latch changes whenever its inputs do. In a real computer that would be chaos, so memory is synchronised to a <b>clock</b>: a steady square wave, the simplest signal from unit 1. A <b>D flip-flop</b> looks at its D input only at the instant the clock rises, copies it to Q, and holds it until the next rising edge.</p>
-      <p>Connect the inverted output back to D and each clock edge loads the opposite of what is stored. Q flips once per clock cycle, so it completes one full cycle for every two of the clock: the frequency is halved. Chain several and you have a binary counter.</p>`,
+      <p>Feed Q back to D through a NOT gate and each clock edge loads the opposite of what is stored. Q flips once per clock cycle, so it completes one full cycle for every two of the clock: the frequency is halved. Chain several and you have a binary counter.</p>
+      <p>CRUMB's D flip-flop chip is the 74HC273, which holds eight of them sharing one clock. This project uses just one.</p>`,
     formula: {
       eq: "f<sub>Q</sub> = f<sub>clock</sub> ÷ 2",
       note: "Each extra flip-flop in the chain halves the frequency again.",
     },
-    parts: ["5 V supply", "D flip-flop IC (search “flip-flop”)", "Signal generator (square wave, 0 to 5 V)", "LED × 2", "Resistor, 470 Ω × 2", "Oscilloscope"],
+    parts: ["DC power supply, set to 5 V", "D flip-flop register IC, 74HC273", "NOT gate (inverter) IC", "Clock: signal generator square wave, or a 555 blinker", "LED × 2", "Resistor, 470 Ω × 2", "Scope"],
     draw(s) {
-      const u = s.ic(220, 70, 110, "D flip-flop", ["D", "CLK"], ["Q̅", "Q"], { pitch: 40 });
-      s.wire(u["Q̅"], [370, 90], [370, 36], [180, 36], [180, 90], u.D);
-      s.wire([100, 130], u.CLK).term(100, 130, "CLK", "end");
-      s.part("res", u.Q[0], 130, 450, 130, "470 Ω");
-      s.part("led", 450, 130, 450, 200, "", { color: GREEN }).gnd(450, 200);
-      s.text(275, 196, "SET and RESET tied inactive", "middle", "note");
+      const u = s.ic(230, 90, 110, "74HC273 (one of 8)", ["D|3", "CLK|11"], ["Q|2"], { pitch: 40 });
+      const n = s.gate("not", 120, 110);
+      s.wire(n.out, u.D);
+      s.wire(u.Q, [384, 110], [384, 40], [90, 40], [90, 110], n.a);
+      s.wire([110, 150], u.CLK).term(110, 150, "CLK", "end");
+      s.part("res", 384, 110, 480, 110, "470 Ω");
+      s.part("led", 480, 110, 480, 180, "", { color: GREEN }).gnd(480, 180);
+      s.dot([384, 110]);
+      s.text(285, 196, "reset (pin 1) tied to +5 V", "middle", "note");
     },
-    size: [540, 240],
+    size: [560, 230],
     steps: [
-      "Place the flip-flop chip and connect its power pins.",
-      "Tie the chip's SET and RESET (often labelled PRE and CLR) pins to their inactive level. On most chips they are active-low, so wire them to +5 V.",
-      "Set the signal generator to a 0 to 5 V square wave at 2 Hz and connect it to CLK. Add an LED and 470 Ω resistor on the clock so you can see it.",
-      "Connect the inverted output (Q̅) back to D.",
+      "Place the 74HC273 and connect its power pins: 20 to +5 V, 10 to ground.",
+      "Tie its reset pin (pin 1, active-low) to +5 V so the chip is free to store data.",
+      "Connect a clock to pin 11: a 0 to 5 V square wave at 2 Hz from the signal generator, or the output of the 555 blinker. Add an LED and 470 Ω resistor on the clock so you can see it.",
+      "Place the NOT gate chip and power it. Wire Q (pin 2) to a NOT gate input, and that gate's output to D (pin 3).",
       "Connect Q through 470 Ω to a second LED.",
       "Run the simulation and compare the two LEDs. Then view both signals on the scope.",
     ],
     expect: "The clock LED blinks twice a second. The Q LED blinks once a second, and it changes only at the moments the clock LED turns on.",
     fix: [
-      "Q never changes? SET or RESET is being held active, or the clock is not reaching the CLK pin.",
-      "Q copies the clock exactly? D is wired to the clock instead of to Q̅.",
+      "Q never changes? Reset (pin 1) is being held low, or the clock is not reaching pin 11.",
+      "Q copies the clock exactly? D is wired to the clock instead of to the NOT gate.",
+      "CRUMB reports a short circuit with the signal generator connected? Disconnect the generator's ground lead, or use the 555 blinker as the clock instead.",
     ],
     next: [
-      "Use Q as the clock for a second flip-flop wired the same way. Its output runs at a quarter of the original frequency.",
-      "Disconnect the feedback and drive D from a switch. Change D between clock edges and watch Q wait for the edge.",
+      "Use Q as the clock for a second flip-flop on the same idea (a second chip, since all eight bits of one 74HC273 share a clock). Its output runs at a quarter of the original frequency.",
+      "Remove the NOT gate and drive D from a switch. Change D between clock edges and watch Q wait for the edge.",
+      "CRUMB also has the 74HC107, a JK flip-flop. Tie J and K high and it toggles on every clock without needing the NOT gate.",
     ],
     quiz: {
       q: "A 1 kHz clock passes through three divide-by-two stages. What is the output frequency?",
@@ -198,7 +204,7 @@ window.PROJECTS.push(
       eq: "Rising edge: now == HIGH and before == LOW",
       note: "A real button bounces for a few milliseconds. The short delay ignores the bounce.",
     },
-    parts: ["Arduino Nano", "9 V battery", "Tactile push-button", "Resistor, 10 kΩ", "LED", "Resistor, 220 Ω"],
+    parts: ["Arduino Nano", "DC power supply, set to 9 V", "Tactile push-button", "Resistor, 10 kΩ", "LED", "Resistor, 220 Ω"],
     draw(s) {
       const u = s.ic(240, 70, 130, "Arduino Nano", ["5V", "D2", "GND"], ["D8"], { pitch: 50 });
       s.part("btn", 100, 90, 200, 90, "S1");
@@ -209,7 +215,7 @@ window.PROJECTS.push(
       s.wire(u.GND, [200, 190], [200, 230]).gnd(200, 230);
       s.part("res", u.D8[0], 90, 470, 90, "220 Ω");
       s.part("led", 470, 90, 470, 170, "", { color: BLUE }).gnd(470, 170);
-      s.text(250, 250, "power: 9 V battery to VIN and GND", "start", "note");
+      s.text(250, 250, "power: 9 V supply to VIN and GND", "start", "note");
     },
     size: [560, 270],
     code: `// Each press of the button toggles the LED.
@@ -236,7 +242,7 @@ void loop() {
   before = now;
 }`,
     steps: [
-      "Place the Nano and power it: battery + to VIN, battery − to GND.",
+      "Place the Nano and power it: supply + to VIN, supply − to GND.",
       "Wire the button between the Nano's 5V pin and pin D2.",
       "Add a 10 kΩ pull-down resistor from D2 to ground.",
       "Wire D8 → 220 Ω → LED → ground.",
@@ -248,6 +254,7 @@ void loop() {
       "LED flickers or toggles at random? The pull-down resistor is missing, so D2 floats.",
       "LED only lit while the button is held? The edge test is missing: check the if line.",
       "Compile error? Check the Output Log for the line number.",
+      "Nano not running at all? Check its power. If 9 V on VIN does not work in your version, feed about 5 V to the 5V pin instead.",
     ],
     next: [
       "Count the presses in a variable and print it with Serial.println(). Open the Output Log to watch it.",
@@ -281,7 +288,7 @@ void loop() {
       eq: "ADC reading = V<sub>in</sub> ÷ 5 V × 1023 &nbsp;·&nbsp; average out = duty × 5 V",
       note: "analogWrite() takes 0 to 255, so the sketch divides the reading by 4.",
     },
-    parts: ["Arduino Nano", "9 V battery", "Potentiometer, 10 kΩ", "LED", "Resistor, 220 Ω", "Oscilloscope"],
+    parts: ["Arduino Nano", "DC power supply, set to 9 V", "Potentiometer, 10 kΩ", "LED", "Resistor, 220 Ω", "Oscilloscope"],
     draw(s) {
       const u = s.ic(240, 70, 130, "Arduino Nano", ["5V", "A0", "GND"], ["D9"], { pitch: 50 });
       s.part("pot", 110, 60, 110, 220, "10 kΩ\npot", { side: -1 });
@@ -316,7 +323,7 @@ void loop() {
   delay(200);
 }`,
     steps: [
-      "Place the Nano and power it: battery + to VIN, battery − to GND.",
+      "Place the Nano and power it: supply + to VIN, supply − to GND.",
       "Wire the potentiometer's outer legs to the Nano's 5V and GND pins, and its wiper to A0.",
       "Wire D9 → 220 Ω → LED → ground.",
       "Paste the sketch into the Nano's code editor and save.",
@@ -326,7 +333,7 @@ void loop() {
     expect: "The LED brightness follows the knob. The Output Log prints a reading from 0 to 1023 and the matching voltage. On the scope, D9 is a square wave whose HIGH time grows as you turn the knob up.",
     fix: [
       "Reading stuck at 0 or 1023? The wiper is on the wrong leg, or an outer leg is not connected.",
-      "LED only on or off, never dim? Use a PWM-capable pin such as D9.",
+      "LED only on or off, never dim? Use a PWM-capable pin such as D9. If it still will not dim, your CRUMB version may not simulate analogWrite(): keep the Serial output, and instead blink the LED with delay(reading) so the knob sets the blink rate.",
       "No text in the log? Serial.begin(9600) must be in setup().",
     ],
     next: [

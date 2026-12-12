@@ -18,24 +18,25 @@ window.PROJECTS = [
       "Why LEDs only work one way round",
     ],
     theory: `
-      <p>A circuit is a loop. Current leaves the battery's + terminal, flows through the parts, and returns to the − terminal. Break the loop anywhere and everything stops.</p>
-      <p>An LED uses up about <b>2 V</b> and is happy with roughly <b>10–20 mA</b>. A 9 V battery would push far more current than that through it, so we add a resistor to soak up the extra 7 V and set the current.</p>
+      <p>A circuit is a loop. Current leaves the supply's + terminal, flows through the parts, and returns to the − terminal. Break the loop anywhere and everything stops.</p>
+      <p>An LED uses up about <b>2 V</b> and is happy with roughly <b>10–20 mA</b>. A 9 V supply would push far more current than that through it, so we add a resistor to soak up the extra 7 V and set the current.</p>
       <p>LEDs are <b>polarised</b>: the long leg (anode) faces +, the short leg (cathode) faces −. Backwards, it simply stays dark.</p>`,
     formula: {
-      eq: "R = (V<sub>battery</sub> − V<sub>LED</sub>) ÷ I",
+      eq: "R = (V<sub>supply</sub> − V<sub>LED</sub>) ÷ I",
       note: "(9 V − 2 V) ÷ 0.015 A ≈ 470 Ω. That is the resistor we use.",
     },
-    parts: ["9 V battery", "Resistor, 470 Ω", "LED (red)", "Breadboard and jumper wires"],
+    parts: ["DC power supply, set to 9 V", "Resistor, 470 Ω", "LED (red)", "Breadboard and jumper wires"],
     draw(s) {
       s.part("bat", 70, 60, 70, 180, "9 V", { side: -1 });
       s.part("res", 70, 60, 360, 60, "R1\n470 Ω");
       s.part("led", 360, 60, 360, 180, "LED", { color: RED });
       s.wire([360, 180], [70, 180]);
+      s.flow(15, [70, 180], [70, 60], [360, 60], [360, 180], [70, 180]).amp(215, 86, "15 mA");
     },
     size: [460, 240],
     steps: [
-      "Start a new circuit and place a breadboard and a 9 V battery.",
-      "Wire battery + to the breadboard's red (+) rail and battery − to the blue (−) rail.",
+      "Start a new circuit and place a breadboard and a 9 V supply.",
+      "Wire supply + to the breadboard's red (+) rail and supply − to the blue (−) rail.",
       "Place the 470 Ω resistor with one leg in the + rail and the other leg in an empty row. Select it and set its resistance to 470 in the Inspector.",
       "Place the LED with its anode (long leg) in the same row as the resistor's free leg, and its cathode in a new row.",
       "Add a jumper wire from the LED's cathode row to the − rail.",
@@ -49,10 +50,10 @@ window.PROJECTS = [
     ],
     next: [
       "Change the resistor to 1 kΩ, then 10 kΩ. What happens to the brightness and the current?",
-      "Use the multimeter on DCV to measure the voltage across the resistor and across the LED. Do they add up to 9 V?",
+      "Use the scope's voltage readout to measure the voltage across the resistor and across the LED. Do they add up to 9 V?",
     ],
     quiz: {
-      q: "You swap the 9 V battery for a 5 V supply and want the same 15 mA. What resistor do you need?",
+      q: "You swap the 9 V supply for a 5 V supply and want the same 15 mA. What resistor do you need?",
       a: "(5 − 2) ÷ 0.015 = 200 Ω. The nearest common value, 220 Ω, works well.",
     },
   },
@@ -72,13 +73,13 @@ window.PROJECTS = [
       "Why house lights are wired in parallel",
     ],
     theory: `
-      <p>In <b>series</b>, parts sit one after another on a single path. The same current flows through all of them, and they split the battery voltage between them. Remove one and the whole loop is broken.</p>
-      <p>In <b>parallel</b>, each part has its own branch across the supply. Every branch gets the full voltage, and the battery supplies the sum of all the branch currents. Remove one and the others carry on.</p>`,
+      <p>In <b>series</b>, parts sit one after another on a single path. The same current flows through all of them, and they split the supply voltage between them. Remove one and the whole loop is broken.</p>
+      <p>In <b>parallel</b>, each part has its own branch across the supply. Every branch gets the full voltage, and the supply supplies the sum of all the branch currents. Remove one and the others carry on.</p>`,
     formula: {
       eq: "Series: R<sub>total</sub> = R1 + R2 &nbsp;·&nbsp; Parallel: 1/R<sub>total</sub> = 1/R1 + 1/R2",
       note: "Series adds resistance. Parallel adds paths, so total resistance drops.",
     },
-    parts: ["9 V battery", "Resistor, 470 Ω × 2", "LED × 2", "Breadboard and jumper wires"],
+    parts: ["DC power supply, set to 9 V", "Resistor, 470 Ω × 2", "LED × 2", "Breadboard and jumper wires"],
     draw(s) {
       s.text(150, 28, "SERIES", "middle", "rail");
       s.part("bat", 50, 60, 50, 200, "9 V", { side: -1 });
@@ -95,11 +96,15 @@ window.PROJECTS = [
       s.part("res", 570, 60, 570, 130, "470 Ω", { side: -1 });
       s.part("led", 570, 130, 570, 200, "", { color: GREEN });
       s.dot([470, 60], [470, 200]);
+      s.flow(10.6, [50, 200], [50, 60], [250, 60], [250, 200], [50, 200]).amp(150, 86, "10.6 mA");
+      s.flow(29.8, [470, 200], [380, 200], [380, 60], [470, 60]).amp(425, 52, "29.8 mA");
+      s.flow(14.9, [470, 60], [470, 200]);
+      s.flow(14.9, [470, 60], [570, 60], [570, 200], [470, 200]).amp(520, 52, "14.9 mA each");
     },
     size: [640, 250],
     steps: [
-      "Build the series version first: battery + → 470 Ω resistor → LED 1 → LED 2 → battery −. Each LED's cathode feeds the next part.",
-      "Run the simulation and note the brightness. Measure the voltage across each LED with the multimeter.",
+      "Build the series version first: supply + → 470 Ω resistor → LED 1 → LED 2 → supply −. Each LED's cathode feeds the next part.",
+      "Run the simulation and note the brightness. Measure the voltage across each LED with the scope.",
       "Pull out LED 1 (or delete one wire). Watch what happens to LED 2.",
       "Now rebuild as parallel: connect one 470 Ω resistor and LED from the + rail to the − rail, then add a second resistor and LED as a separate branch between the same rails.",
       "Run the simulation, then remove one LED again and compare.",
@@ -111,7 +116,7 @@ window.PROJECTS = [
     ],
     next: [
       "Add a third LED in series. Does it still light? Work out why from the LED voltages (3 × 2 V).",
-      "Turn on Current View and compare the battery current in both builds.",
+      "Turn on Current View and compare the supply current in both builds.",
     ],
     quiz: {
       q: "Two 470 Ω resistors in parallel behave like one resistor of what value?",
@@ -140,14 +145,16 @@ window.PROJECTS = [
       eq: "Open switch: I = 0 &nbsp;·&nbsp; Closed switch: I = (9 V − 2 V) ÷ 470 Ω ≈ 15 mA",
       note: "A closed switch is close to 0 Ω, so it barely changes the maths.",
     },
-    parts: ["9 V battery", "Tactile push-button", "Resistor, 470 Ω", "LED", "Breadboard and jumper wires"],
+    parts: ["DC power supply, set to 9 V", "Tactile push-button", "Resistor, 470 Ω", "LED", "Breadboard and jumper wires"],
     draw(s) {
       s.part("bat", 70, 60, 70, 180, "9 V", { side: -1 });
       s.part("btn", 70, 60, 200, 60, "S1");
       s.part("res", 200, 60, 370, 60, "R1\n470 Ω");
       s.part("led", 370, 60, 370, 180, "LED", { color: GREEN });
       s.wire([370, 180], [70, 180]);
+      s.flow(15, [70, 180], [70, 60], [370, 60], [370, 180], [70, 180]).amp(285, 86, "15 mA");
     },
+    flowNote: "Shown with the button held down.",
     size: [470, 240],
     steps: [
       "Build the LED circuit from the first LED project, but leave out the wire from the + rail to the resistor.",
@@ -182,7 +189,7 @@ window.PROJECTS = [
     summary: "Use two resistors to make a smaller voltage, then turn a potentiometer into a dimmer.",
     learn: [
       "How two resistors split a voltage",
-      "How to measure voltage with the multimeter",
+      "How to measure a voltage in the simulator",
       "How a potentiometer works as an adjustable divider",
     ],
     theory: `
@@ -192,30 +199,32 @@ window.PROJECTS = [
       eq: "V<sub>out</sub> = V<sub>in</sub> × R2 ÷ (R1 + R2)",
       note: "With R1 = R2 = 10 kΩ, V<sub>out</sub> = 9 V × ½ = 4.5 V.",
     },
-    parts: ["9 V battery", "Resistor, 10 kΩ × 2", "Potentiometer, 10 kΩ", "Multimeter", "Breadboard and jumper wires"],
+    parts: ["DC power supply, set to 9 V", "Resistor, 10 kΩ × 2", "Potentiometer, 10 kΩ", "Scope (used as a voltmeter)", "Breadboard and jumper wires"],
     draw(s) {
       s.part("bat", 70, 50, 70, 210, "9 V", { side: -1 });
       s.wire([70, 50], [240, 50]).wire([70, 210], [240, 210]);
       s.part("res", 240, 50, 240, 130, "R1\n10 kΩ", { side: -1 });
       s.part("res", 240, 130, 240, 210, "R2\n10 kΩ", { side: -1 });
       s.wire([240, 130], [340, 130]).dot([240, 130], [240, 210]);
-      s.term(340, 130, "Vout (meter +)");
+      s.term(340, 130, "Vout (measure here)");
       s.wire([240, 210], [340, 210]);
-      s.term(340, 210, "0 V (meter COM)");
+      s.term(340, 210, "0 V");
+      s.flow(0.45, [70, 210], [70, 50], [240, 50], [240, 210], [70, 210]).amp(155, 42, "0.45 mA");
     },
+    flowNote: "Measuring Vout takes no current from the divider.",
     size: [500, 260],
     steps: [
-      "Connect the battery to the power rails.",
+      "Connect the supply to the power rails.",
       "Place R1 (10 kΩ) from the + rail to an empty row. Place R2 (10 kΩ) from that same row to the − rail.",
-      "Add a multimeter set to DCV. Put its positive lead on the row between the resistors and COM on the − rail.",
+      "Measure the voltage at the row between the two resistors, relative to the − rail. Use the scope's voltage readout or the voltage view.",
       "Run the simulation and read the voltage.",
       "Change R2 to 4.7 kΩ, predict the new reading with the formula, then check it.",
-      "Replace both resistors with a 10 kΩ potentiometer: outer legs to + and −, middle leg (wiper) to the meter. Turn the knob while watching the reading.",
+      "Replace both resistors with a 10 kΩ potentiometer: outer legs to + and −, middle leg (wiper) is the new output. Turn the knob while watching the reading.",
     ],
-    expect: "With two 10 kΩ resistors the meter reads 4.5 V. With R2 = 4.7 kΩ it reads about 2.9 V. With the potentiometer, the reading sweeps from 0 V to 9 V as you turn it.",
+    expect: "With two 10 kΩ resistors the output reads 4.5 V. With R2 = 4.7 kΩ it reads about 2.9 V. With the potentiometer, the reading sweeps from 0 V to 9 V as you turn it.",
     fix: [
-      "Meter reads 9 V or 0 V? One probe is on a rail instead of the middle row.",
-      "Reading does not change with the pot? The meter is on an outer leg. Move it to the middle leg.",
+      "Reads 9 V or 0 V? You are measuring on a rail instead of the middle row.",
+      "Reading does not change with the pot? You are measuring an outer leg. Move it to the middle leg.",
     ],
     next: [
       "Make a dimmer: wire the pot's wiper and one outer leg in series with a 470 Ω resistor and an LED.",
@@ -249,7 +258,7 @@ window.PROJECTS = [
       eq: "I<sub>B</sub> = (9 V − 0.7 V) ÷ 10 kΩ ≈ 0.83 mA &nbsp;·&nbsp; I<sub>C</sub> ≤ h<sub>FE</sub> × I<sub>B</sub>",
       note: "The base-emitter junction drops about 0.7 V when it is conducting.",
     },
-    parts: ["9 V battery", "NPN transistor (e.g. 2N2222 or BC547)", "Resistor, 10 kΩ", "Resistor, 470 Ω", "LED", "Tactile push-button"],
+    parts: ["DC power supply, set to 9 V", "NPN transistor (e.g. 2N2222 or BC547)", "Resistor, 10 kΩ", "Resistor, 470 Ω", "LED", "Tactile push-button"],
     draw(s) {
       s.part("bat", 60, 50, 60, 250, "9 V", { side: -1 });
       s.wire([60, 50], [400, 50]).wire([60, 250], [400, 250]);
@@ -261,10 +270,13 @@ window.PROJECTS = [
       s.part("btn", 150, 200, 240, 200, "S1");
       s.part("res", 240, 200, 360, 200, "R1\n10 kΩ");
       s.text(352, 190, "B", "end", "num").text(416, 172, "C", "start", "num").text(416, 240, "E", "start", "num");
+      s.flow(14.5, [60, 250], [60, 50], [400, 50], [400, 250], [60, 250]).amp(390, 144, "14.5 mA", "end");
+      s.flow(0.83, [150, 50], [150, 200], [372, 200]).amp(300, 226, "0.83 mA");
     },
+    flowNote: "Shown with S1 pressed. The small base current switches the large collector current.",
     size: [520, 290],
     steps: [
-      "Connect the battery to the power rails.",
+      "Connect the supply to the power rails.",
       "Place the NPN transistor so its three legs are in three separate rows. Hover over the legs to see which is base, collector and emitter.",
       "Wire the emitter to the − rail.",
       "Connect the LED's anode to the + rail, its cathode to the 470 Ω resistor, and the resistor's other leg to the collector.",
@@ -307,7 +319,7 @@ window.PROJECTS = [
       eq: "τ = R × C &nbsp;·&nbsp; V(t) = V<sub>s</sub> × (1 − e<sup>−t/RC</sup>)",
       note: "1 kΩ × 1000 µF = 1 second. After 1 s the capacitor is at about 5.7 V.",
     },
-    parts: ["9 V battery", "Capacitor, 1000 µF", "Resistor, 1 kΩ × 2", "LED", "Tactile push-button × 2", "Oscilloscope"],
+    parts: ["DC power supply, set to 9 V", "Capacitor, 1000 µF", "Resistor, 1 kΩ × 2", "LED", "Tactile push-button × 2", "Oscilloscope"],
     draw(s) {
       s.part("bat", 60, 60, 60, 240, "9 V", { side: -1 });
       s.part("btn", 60, 60, 170, 60, "S1 charge");
@@ -321,7 +333,7 @@ window.PROJECTS = [
     },
     size: [580, 290],
     steps: [
-      "Connect the battery to the power rails.",
+      "Connect the supply to the power rails.",
       "Wire the + rail to button S1, then S1 to R1 (1 kΩ), then R1 to an empty row. Call this row the capacitor row.",
       "Place the 1000 µF capacitor from the capacitor row to the − rail. If it is polarised, the + leg goes to the capacitor row.",
       "From the capacitor row, wire button S2, then R2 (1 kΩ), then the LED down to the − rail.",
@@ -364,7 +376,7 @@ window.PROJECTS = [
       eq: "f = 1.44 ÷ ((R1 + 2 × R2) × C)",
       note: "1.44 ÷ ((10 kΩ + 94 kΩ) × 10 µF) ≈ 1.4 blinks per second.",
     },
-    parts: ["9 V battery", "555 timer IC", "Resistor, 10 kΩ", "Resistor, 47 kΩ", "Resistor, 470 Ω", "Capacitor, 10 µF", "LED"],
+    parts: ["DC power supply, set to 9 V", "555 timer IC", "Resistor, 10 kΩ", "Resistor, 47 kΩ", "Resistor, 470 Ω", "Capacitor, 10 µF", "LED"],
     draw(s) {
       s.part("bat", 60, 40, 60, 300, "9 V", { side: -1 });
       s.wire([60, 40], [410, 40]).wire([60, 300], [520, 300]);
@@ -435,7 +447,7 @@ window.PROJECTS = [
       <p>An input left unconnected “floats” and can read as either level. A <b>pull-down resistor</b> holds it at LOW until the button connects it to HIGH.</p>`,
     formula: {
       eq: "AND: Y = A · B &nbsp;·&nbsp; OR: Y = A + B &nbsp;·&nbsp; NAND: Y = ¬(A · B) &nbsp;·&nbsp; XOR: Y = A ⊕ B",
-      note: "Logic chips want 5 V, not 9 V. Use a 5 V DC supply, or a 9 V battery through a 5 V regulator.",
+      note: "Logic chips want 5 V, not 9 V. Set the DC supply to 5 V.",
     },
     parts: ["5 V DC supply", "Quad AND gate IC (74HC08)", "OR (74HC32), NAND (74HC00), XOR (74HC86) to compare", "Resistor, 10 kΩ × 2", "Resistor, 330 Ω", "LED", "Tactile push-button × 2"],
     draw(s) {
@@ -678,7 +690,7 @@ window.PROJECTS = [
     ],
     next: [
       "Work out the patterns for the letters A, b, C, d, E and F and spell a word.",
-      "Add a BCD-to-seven-segment decoder (such as a 4511) and drive it from the binary counter project to make a 0–9 display.",
+      "CRUMB has no BCD-to-seven-segment decoder chip, so drive the seven segments from seven Arduino pins and write code that shows the digits 0 to 9.",
     ],
     quiz: {
       q: "Which single segment do you turn off to change an 8 into a 0?",
@@ -707,7 +719,7 @@ window.PROJECTS = [
       eq: "R = (5 V − 2 V) ÷ 0.014 A ≈ 220 Ω per LED",
       note: "Keep each pin under 20 mA. Never connect an LED to a pin without a resistor.",
     },
-    parts: ["Arduino Nano", "9 V battery", "Resistor, 220 Ω × 3", "LED: red, yellow, green"],
+    parts: ["Arduino Nano", "DC power supply, set to 9 V", "Resistor, 220 Ω × 3", "LED: red, yellow, green"],
     draw(s) {
       const u = s.ic(210, 60, 130, "Arduino Nano", ["VIN", "GND"], ["D2", "D3", "D4"], { pitch: 40 });
       s.part("bat", 90, 80, 90, 200, "9 V", { side: -1 });
@@ -748,7 +760,7 @@ void loop() {
 }`,
     steps: [
       "Place an Arduino Nano across the centre gap of the breadboard.",
-      "Power it: battery + to the VIN pin, battery − to a GND pin. Also wire GND to the − rail.",
+      "Power it: supply + to the VIN pin, supply − to a GND pin. Also wire GND to the − rail.",
       "Wire pin D2 → 220 Ω resistor → red LED → − rail.",
       "Repeat for D3 with the yellow LED and D4 with the green LED.",
       "Select the Nano, create a new sketch, and open the code editor.",

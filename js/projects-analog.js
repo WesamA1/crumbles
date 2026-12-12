@@ -22,7 +22,7 @@ window.PROJECTS.push(
       eq: "f = 1 ÷ T",
       note: "A cycle that takes 10 ms repeats 100 times a second: 100 Hz.",
     },
-    parts: ["9 V battery", "Tactile push-button", "Resistor, 1 kΩ × 2", "Signal generator", "Oscilloscope"],
+    parts: ["DC power supply, set to 9 V", "Tactile push-button", "Resistor, 1 kΩ × 2", "Signal generator", "Oscilloscope"],
     draw(s) {
       s.text(150, 28, "YOUR OWN SIGNAL", "middle", "rail");
       s.part("bat", 50, 60, 50, 200, "9 V", { side: -1 });
@@ -39,7 +39,7 @@ window.PROJECTS.push(
     },
     size: [650, 240],
     steps: [
-      "Build the left circuit: battery + → push-button → 1 kΩ resistor → battery −.",
+      "Build the left circuit: supply + → push-button → 1 kΩ resistor → supply −.",
       "Open the scope and probe the top of the resistor on channel 1. Set the time base to about 1 s per division.",
       "Run the simulation. Tap the button in a rhythm and watch the trace jump between 0 V and 9 V. You are sending a signal.",
       "Build the right circuit: a signal generator across a second 1 kΩ resistor. Probe it on channel 2.",
@@ -83,7 +83,7 @@ window.PROJECTS.push(
       eq: "Digital: V &gt; threshold → 1 &nbsp;·&nbsp; V &lt; threshold → 0",
       note: "Everything between the two levels is deliberately avoided.",
     },
-    parts: ["9 V battery", "Potentiometer, 10 kΩ", "Slide switch", "Resistor, 10 kΩ", "Oscilloscope"],
+    parts: ["DC power supply, set to 9 V", "Potentiometer, 10 kΩ", "Slide switch", "Resistor, 10 kΩ", "Oscilloscope"],
     draw(s) {
       s.part("bat", 50, 50, 50, 210, "9 V", { side: -1 });
       s.wire([50, 50], [360, 50]).wire([50, 210], [360, 210]);
@@ -98,7 +98,7 @@ window.PROJECTS.push(
     },
     size: [520, 260],
     steps: [
-      "Connect the battery to the power rails.",
+      "Connect the supply to the power rails.",
       "Place the potentiometer with its outer legs on + and −. Probe its middle leg with scope channel 1.",
       "Wire the slide switch from the + rail to an empty row, and a 10 kΩ resistor from that row to the − rail. Probe the row with channel 2.",
       "Run the simulation with the time base at about 1 s per division.",
@@ -129,7 +129,7 @@ window.PROJECTS.push(
     level: "Beginner",
     topic: "Circuit laws",
     time: "30 min",
-    summary: "Predict every voltage and current in a two-loop circuit on paper, then prove it with the meter.",
+    summary: "Predict every voltage and current in a two-loop circuit on paper, then prove it by measurement.",
     learn: [
       "Kirchhoff's current law: current into a node equals current out",
       "Kirchhoff's voltage law: voltages around any loop add to zero",
@@ -142,7 +142,7 @@ window.PROJECTS.push(
       eq: "At node A: (9 − V<sub>A</sub>)/R1 = V<sub>A</sub>/R2 + (V<sub>A</sub> − V<sub>B</sub>)/R3",
       note: "Solving gives V<sub>A</sub> ≈ 5.34 V and V<sub>B</sub> ≈ 4.09 V.",
     },
-    parts: ["9 V battery", "Resistor, 1 kΩ × 2", "Resistor, 2.2 kΩ", "Resistor, 3.3 kΩ", "Multimeter"],
+    parts: ["DC power supply, set to 9 V", "Resistor, 1 kΩ × 2", "Resistor, 2.2 kΩ", "Resistor, 3.3 kΩ", "Scope (used as a voltmeter)"],
     draw(s) {
       s.part("bat", 60, 60, 60, 220, "9 V", { side: -1 });
       s.part("res", 60, 60, 230, 60, "R1\n1 kΩ");
@@ -151,15 +151,19 @@ window.PROJECTS.push(
       s.part("res", 400, 60, 400, 220, "R4\n3.3 kΩ");
       s.wire([400, 220], [60, 220]).dot([230, 60], [230, 220]);
       s.text(230, 46, "A", "middle", "rail").text(408, 46, "B", "middle", "rail");
+      s.flow(3.67, [230, 220], [60, 220], [60, 60], [230, 60]).amp(145, 86, "3.67 mA");
+      s.flow(2.43, [230, 60], [230, 220]).amp(221, 146, "2.43 mA", "end");
+      s.flow(1.24, [230, 60], [400, 60], [400, 220], [230, 220]).amp(315, 86, "1.24 mA");
     },
+    flowNote: "At node A the current splits: 3.67 = 2.43 + 1.24 mA.",
     size: [520, 260],
     steps: [
       "Before building, calculate V<sub>A</sub>, V<sub>B</sub> and the current in each resistor. Write them down.",
-      "Connect the battery to the power rails.",
+      "Connect the supply to the power rails.",
       "Place R1 (1 kΩ) from the + rail to a row you will call node A.",
       "Place R2 (2.2 kΩ) from node A to the − rail.",
       "Place R3 (1 kΩ) from node A to another row, node B. Place R4 (3.3 kΩ) from node B to the − rail.",
-      "Run the simulation. Measure V<sub>A</sub> and V<sub>B</sub> with the multimeter (COM on the − rail).",
+      "Run the simulation. Measure V<sub>A</sub> and V<sub>B</sub> with the scope, each measured against the − rail.",
       "Find each current without breaking the circuit: measure the voltage across a resistor and divide by its resistance.",
     ],
     expect: "V<sub>A</sub> ≈ 5.34 V and V<sub>B</sub> ≈ 4.09 V. The currents are about 3.67 mA in R1, 2.43 mA in R2 and 1.24 mA in R3 and R4. The R2 and R3 currents add up to the R1 current.",
@@ -168,7 +172,7 @@ window.PROJECTS.push(
       "Small differences are normal: you are comparing rounded hand values with the simulator.",
     ],
     next: [
-      "Walk the outer loop (battery, R1, R3, R4) adding the measured voltages. Do they sum to 9 V?",
+      "Walk the outer loop (supply, R1, R3, R4) adding the measured voltages. Do they sum to 9 V?",
       "Swap R4 for 10 kΩ. Predict which node voltage changes more before you measure.",
     ],
     quiz: {
@@ -198,7 +202,7 @@ window.PROJECTS.push(
       eq: "V<sub>th</sub> = 9 × 2.2 ÷ 3.2 ≈ 6.19 V &nbsp;·&nbsp; R<sub>th</sub> = 470 + (1k ∥ 2.2k) ≈ 1.16 kΩ",
       note: "Maximum load power = V<sub>th</sub>² ÷ (4 R<sub>th</sub>) ≈ 8.3 mW.",
     },
-    parts: ["9 V battery", "Resistor, 1 kΩ", "Resistor, 2.2 kΩ", "Resistor, 470 Ω", "Load resistors: 470 Ω, 1.2 kΩ, 4.7 kΩ", "Multimeter"],
+    parts: ["DC power supply, set to 9 V", "Resistor, 1 kΩ", "Resistor, 2.2 kΩ", "Resistor, 470 Ω", "Load resistors: 470 Ω, 1.2 kΩ, 4.7 kΩ", "Scope (used as a voltmeter)"],
     draw(s) {
       s.part("bat", 60, 60, 60, 220, "9 V", { side: -1 });
       s.part("res", 60, 60, 210, 60, "R1\n1 kΩ");
@@ -208,7 +212,11 @@ window.PROJECTS.push(
       s.part("res", 440, 60, 440, 220, "RL\nload");
       s.wire([440, 220], [60, 220]).dot([210, 60], [210, 220], [360, 60], [360, 220]);
       s.text(360, 46, "a", "middle", "rail").text(360, 240, "b", "middle", "rail");
+      s.flow(4.61, [210, 220], [60, 220], [60, 60], [210, 60]).amp(135, 86, "4.61 mA");
+      s.flow(1.99, [210, 60], [210, 220]).amp(201, 146, "1.99 mA", "end");
+      s.flow(2.63, [210, 60], [440, 60], [440, 220], [210, 220]).amp(285, 86, "2.63 mA");
     },
+    flowNote: "Shown with the 1.2 kΩ load.",
     size: [540, 270],
     steps: [
       "Build the network of R1, R2 and R3 with no load connected.",
@@ -233,7 +241,8 @@ window.PROJECTS.push(
     },
   },
 
-  /* ───────────────────────── OP-AMPS ───────────────────────── */
+  /* ───────────────────────── OP-AMPS ─────────────────────────
+     CRUMB's DC supply is positive only, so these run from a single 12 V supply. */
   {
     id: "opamp-noninverting",
     unit: "opamp",
@@ -246,18 +255,19 @@ window.PROJECTS.push(
     learn: [
       "The two golden rules of an op-amp with negative feedback",
       "How the feedback resistors set the gain",
-      "What happens when the output hits the supply rails",
+      "What happens when the output hits its limits",
     ],
     theory: `
       <p>An op-amp amplifies the difference between its + and − inputs by a huge factor. Wire some of the output back to the − input and it settles into a balance described by two rules: <b>no current flows into the inputs</b>, and <b>the output does whatever it takes to make the two inputs equal</b>.</p>
-      <p>Here R<sub>f</sub> and R1 form a voltage divider that feeds a fraction of the output back. For the inputs to match, the output must be larger than the input by exactly the inverse of that fraction.</p>`,
+      <p>Here R<sub>f</sub> and R1 form a voltage divider that feeds a fraction of the output back. For the inputs to match, the output must be larger than the input by exactly the inverse of that fraction.</p>
+      <p>The op-amp needs power of its own. Here it runs from a single 12 V supply. A 741 cannot work with its input or output closer than about 2 V to either supply line, so keep the input between 2 V and 5 V.</p>`,
     formula: {
       eq: "Gain = V<sub>out</sub> ÷ V<sub>in</sub> = 1 + R<sub>f</sub> ÷ R1",
-      note: "R<sub>f</sub> = R1 = 10 kΩ gives a gain of 2. The op-amp needs its own supply: two 9 V batteries make +9 V and −9 V.",
+      note: "R<sub>f</sub> = R1 = 10 kΩ gives a gain of 2: 3 V in, 6 V out.",
     },
-    parts: ["Op-amp (e.g. LM741 or TL071)", "9 V battery × 2 (split supply)", "Resistor, 10 kΩ × 2", "Resistor, 22 kΩ", "Potentiometer, 10 kΩ (input)", "Multimeter"],
+    parts: ["Op-amp, LM741", "DC power supply, set to 12 V", "Resistor, 10 kΩ × 2", "Resistor, 22 kΩ", "Potentiometer, 10 kΩ (input)", "Scope (used as a voltmeter)"],
     draw(s) {
-      const a = s.opamp(260, 110, "U1", true);
+      const a = s.opamp(260, 110, "LM741", true);
       s.wire([150, 96], a.non).term(150, 96, "Vin", "end");
       s.wire(a.inv, [220, 124], [220, 190]);
       s.part("res", 220, 190, 370, 190, "Rf\n10 kΩ", { side: -1 });
@@ -265,31 +275,34 @@ window.PROJECTS.push(
       s.wire(a.out, [430, 110]).term(430, 110, "Vout");
       s.part("res", 220, 190, 220, 270, "R1\n10 kΩ", { side: -1 }).gnd(220, 270);
       s.dot([220, 190], [370, 110]);
+      s.flow(0.3, [370, 110], [370, 190], [220, 190], [220, 270]).amp(295, 180, "0.3 mA");
     },
+    flowNote: "Shown with Vin = 3 V. Nothing flows into the op-amp inputs.",
     size: [520, 310],
     steps: [
-      "Make the split supply: join the − of one battery to the + of the other. That junction is ground. The free + is +9 V and the free − is −9 V.",
-      "Place the op-amp across the centre gap. Wire its V+ pin to +9 V and its V− pin to −9 V.",
-      "Make a test input: a potentiometer between +9 V and ground, wiper to the op-amp's + input. Set it to about 1 V.",
-      "Connect R<sub>f</sub> (10 kΩ) from the output to the − input.",
-      "Connect R1 (10 kΩ) from the − input to ground.",
+      "Set the DC supply to 12 V and connect it to the power rails.",
+      "Place the LM741 across the centre gap. Wire its V+ pin (7) to the + rail and its V− pin (4) to the − rail.",
+      "Make a test input: a potentiometer across the rails, wiper to the + input (pin 3). Set it to about 3 V.",
+      "Connect R<sub>f</sub> (10 kΩ) from the output (pin 6) to the − input (pin 2).",
+      "Connect R1 (10 kΩ) from the − input to the − rail.",
       "Run the simulation and measure V<sub>in</sub> and V<sub>out</sub>.",
       "Swap R<sub>f</sub> for 22 kΩ and measure again.",
     ],
-    expect: "With two 10 kΩ resistors the output is twice the input. With R<sub>f</sub> = 22 kΩ it is 3.2 times the input. The two op-amp inputs always measure the same voltage.",
+    expect: "With two 10 kΩ resistors the output is twice the input: 3 V in gives 6 V out. With R<sub>f</sub> = 22 kΩ the gain is 3.2, so 3 V in gives about 9.6 V. The two op-amp inputs always measure the same voltage.",
     fix: [
-      "Output stuck near +9 V or −9 V? The feedback is going to the + input instead of the − input.",
-      "Output is zero? The op-amp has no power: check both supply pins.",
+      "Output stuck near 12 V or 0 V? The feedback is going to the + input instead of the − input.",
+      "Output does not respond at all? The op-amp has no power: check pins 7 and 4.",
+      "Wrong output for inputs below about 2 V? That is the 741's limit on a single supply, not a wiring fault.",
     ],
     next: [
-      "Turn the input up until the output stops rising. That is clipping: the output cannot exceed the supply.",
+      "Turn the input up until the output stops rising. That is clipping: the output cannot reach the supply voltage.",
       "Remove R1 and replace R<sub>f</sub> with a wire. The gain becomes 1: a voltage follower, used to stop a load from disturbing a source.",
     ],
     quiz: {
       q: "You need a gain of 11 and have a 1 kΩ resistor for R1. What value is R<sub>f</sub>?",
       a: "10 kΩ, since 1 + 10k ÷ 1k = 11.",
     },
-    refs: ["EE 221 introduces the ideal op-amp and the non-inverting, inverting, summing and difference amplifiers.", "EE 355 returns to it with feedback theory and real op-amp limits."],
+    refs: ["EE 221 introduces the ideal op-amp and the non-inverting, inverting, summing and difference amplifiers, usually drawn with + and − supplies.", "EE 355 returns to it with feedback theory and real op-amp limits."],
   },
 
   {
@@ -299,23 +312,24 @@ window.PROJECTS.push(
     title: "Inverting and summing amplifier",
     level: "Intermediate",
     topic: "Op-amps",
-    time: "35 min",
-    summary: "Flip a signal upside down, then add two signals together in one stage.",
+    time: "40 min",
+    summary: "Flip a signal about a reference voltage, then add two signals together in one stage.",
     learn: [
       "What a virtual ground is",
       "How the inverting amplifier sets gain with R<sub>f</sub> ÷ R<sub>in</sub>",
       "How extra input resistors turn it into an adder",
     ],
     theory: `
-      <p>With the + input tied to ground, feedback holds the − input at 0 V too, even though it is not wired to ground. That point is a <b>virtual ground</b>. Any current arriving through an input resistor cannot enter the op-amp, so it all flows through R<sub>f</sub>, and the output goes negative to pull it through.</p>
-      <p>Because the junction stays at 0 V, several inputs can feed it without affecting each other. Their currents simply add, which makes this the classic audio mixer circuit.</p>`,
+      <p>Tie the + input to a fixed reference voltage and feedback holds the − input at that same voltage, even though nothing is wired to it directly. That point is a <b>virtual ground</b>. Current arriving through an input resistor cannot enter the op-amp, so it all flows through R<sub>f</sub>, and the output moves the opposite way to carry it.</p>
+      <p>Because the junction never moves, several inputs can feed it without affecting each other. Their currents simply add, which makes this the classic audio mixer circuit.</p>
+      <p>In textbooks the reference is 0 V and the op-amp has + and − supplies. CRUMB's supply is positive only, so here the reference is <b>6 V</b>, the middle of a 12 V supply. Every signal is measured from 6 V instead of from 0 V; the behaviour is otherwise identical.</p>`,
     formula: {
-      eq: "V<sub>out</sub> = −R<sub>f</sub> × (V1 ÷ R1 + V2 ÷ R2)",
-      note: "With all three resistors at 10 kΩ: V<sub>out</sub> = −(V1 + V2).",
+      eq: "V<sub>out</sub> − 6 V = −R<sub>f</sub> × ((V1 − 6 V) ÷ R1 + (V2 − 6 V) ÷ R2)",
+      note: "With all three resistors at 10 kΩ, the output sits below 6 V by the total amount the inputs are above it.",
     },
-    parts: ["Op-amp", "9 V battery × 2 (split supply)", "Resistor, 10 kΩ × 3", "Two test voltages (potentiometers or dividers)", "Multimeter"],
+    parts: ["Op-amp, LM741", "DC power supply, set to 12 V", "Resistor, 10 kΩ × 5", "Potentiometer, 10 kΩ × 2 (test voltages)", "Scope (used as a voltmeter)"],
     draw(s) {
-      const a = s.opamp(300, 130, "U1");
+      const a = s.opamp(300, 130, "LM741");
       s.part("res", 110, 116, 240, 116, "R1 10 kΩ");
       s.term(110, 116, "V1", "end");
       s.part("res", 110, 190, 220, 190, "R2 10 kΩ", { side: -1 });
@@ -325,31 +339,36 @@ window.PROJECTS.push(
       s.part("res", 240, 50, 400, 50, "Rf 10 kΩ");
       s.wire([400, 50], [400, 130]);
       s.wire(a.out, [460, 130]).term(460, 130, "Vout");
-      s.wire(a.non, [270, 144], [270, 176]).gnd(270, 176);
+      s.wire(a.non, [270, 144], [270, 186]).term(270, 186, "6 V ref");
       s.dot([240, 116], [400, 130]);
+      s.flow(0.1, [110, 116], [240, 116]).amp(175, 138, "0.1 mA");
+      s.flow(0.05, [110, 190], [240, 190], [240, 116]).amp(165, 180, "0.05 mA");
+      s.flow(0.15, [240, 116], [240, 50], [400, 50], [400, 130]).amp(320, 74, "0.15 mA");
     },
+    flowNote: "Shown with V1 = 7 V and V2 = 6.5 V. The two input currents add in Rf; none enters the op-amp.",
     size: [550, 240],
     steps: [
-      "Set up the split supply and power the op-amp as in the previous project.",
-      "Wire the op-amp's + input to ground.",
-      "Connect R<sub>f</sub> (10 kΩ) from the output to the − input.",
-      "Connect R1 (10 kΩ) from the − input to your first test voltage. Set it to 1 V.",
-      "Run the simulation and measure the output. It should be −1 V.",
-      "Add R2 (10 kΩ) from the − input to a second test voltage set to 2 V. Measure the output again.",
-      "Measure the − input itself. It stays at 0 V no matter what the inputs do.",
+      "Set the supply to 12 V. Power the LM741: pin 7 to the + rail, pin 4 to the − rail.",
+      "Make the 6 V reference: two 10 kΩ resistors in series across the rails. Wire their junction to the + input (pin 3).",
+      "Connect R<sub>f</sub> (10 kΩ) from the output (pin 6) to the − input (pin 2).",
+      "Connect R1 (10 kΩ) from the − input to the wiper of a potentiometer wired across the rails. Adjust it until the wiper measures 7 V, which is 1 V above the reference.",
+      "Run the simulation and measure the output. It should be 5 V: 1 V below the reference.",
+      "Add R2 (10 kΩ) from the − input to a second potentiometer set to 6.5 V. Measure the output again.",
+      "Measure the − input itself. It stays at 6 V no matter what the inputs do.",
     ],
-    expect: "One input of 1 V gives −1 V out. Adding a second input of 2 V gives −3 V. The − input pin reads 0 V throughout.",
+    expect: "One input at 7 V gives 5 V out. Adding a second at 6.5 V gives 4.5 V: the output sits below 6 V by 1 + 0.5 = 1.5 V. The − input reads 6 V throughout.",
     fix: [
-      "Output positive instead of negative? The input resistors are on the + pin.",
-      "Output pinned at a rail? Check R<sub>f</sub> runs from the output to the − input.",
+      "Output rises when an input rises? The input resistors are on the + pin.",
+      "Output pinned near 0 V or 12 V? Check R<sub>f</sub> runs from the output to the − input, and keep the expected result between about 2 V and 10 V.",
+      "Reference not 6 V? Nothing else should be connected to the junction of the two reference resistors except pin 3.",
     ],
     next: [
       "Change R1 to 4.7 kΩ so V1 counts roughly double. You have made a weighted sum.",
-      "Feed one input from the signal generator and one from a DC voltage, and watch the sine wave shift up and down on the scope.",
+      "Set V1 below 6 V. The output now rises above 6 V: the amplifier inverts in both directions.",
     ],
     quiz: {
-      q: "R<sub>f</sub> = 20 kΩ and R1 = 10 kΩ. What is V<sub>out</sub> for V1 = 1.5 V?",
-      a: "−(20k ÷ 10k) × 1.5 = −3 V.",
+      q: "R<sub>f</sub> = 20 kΩ and R1 = 10 kΩ. V1 is 1.5 V above the reference. Where does the output sit?",
+      a: "3 V below the reference, since −(20k ÷ 10k) × 1.5 = −3 V. On a 6 V reference that is 3 V.",
     },
   },
 
@@ -368,22 +387,23 @@ window.PROJECTS.push(
       "The link between this circuit and the 555 timer",
     ],
     theory: `
-      <p>Feed part of the output back to the <b>+</b> input and the op-amp stops balancing. It slams to one supply rail and stays there until the − input crosses a threshold, then slams to the other rail. The threshold moves each time the output flips. That gap between the two thresholds is <b>hysteresis</b>, and the circuit is a <b>Schmitt trigger</b>.</p>
-      <p>Add a capacitor charging through a resistor from the output, and the circuit chases its own tail: the capacitor climbs toward the upper threshold, the output flips, and the capacitor heads back down toward the lower one. The 555 in the previous unit does the same job with fixed thresholds.</p>`,
+      <p>Feed part of the output back to the <b>+</b> input and the op-amp stops balancing. It slams to one extreme and stays there until the − input crosses a threshold, then slams to the other. The threshold moves each time the output flips. That gap between the two thresholds is <b>hysteresis</b>, and the circuit is a <b>Schmitt trigger</b>.</p>
+      <p>Add a capacitor charging through a resistor from the output, and the circuit chases its own tail: the capacitor climbs toward the upper threshold, the output flips, and the capacitor heads back down toward the lower one. The 555 in the previous unit does the same job with fixed thresholds.</p>
+      <p>As in the previous project, everything is centred on a 6 V reference because the supply is positive only.</p>`,
     formula: {
-      eq: "T = 2 × R × C × ln((1 + β) ÷ (1 − β)), &nbsp; β = R2 ÷ (R1 + R2)",
-      note: "With R1 = R2, β = ½ and T ≈ 2.2 RC. For 100 kΩ and 1 µF: about 0.22 s, or 4.5 Hz.",
+      eq: "T = 2 × R × C × ln((1 + β) ÷ (1 − β)) &nbsp;·&nbsp; β = R2 ÷ (R1 + R2)",
+      note: "With R1 = R2, β = ½ and T ≈ 2.2 RC. For 100 kΩ and 1 µF: about 0.22 s, or 4.5 Hz. A 741 does not swing all the way to its supply lines, so expect a somewhat different rate.",
     },
-    parts: ["Op-amp", "9 V battery × 2 (split supply)", "Resistor, 100 kΩ", "Resistor, 10 kΩ × 2", "Resistor, 1 kΩ", "Capacitor, 1 µF", "LED", "Oscilloscope"],
+    parts: ["Op-amp, LM741", "DC power supply, set to 12 V", "Resistor, 100 kΩ", "Resistor, 10 kΩ × 2", "Resistor, 1 kΩ × 3", "Capacitor, 1 µF", "LED", "Scope"],
     draw(s) {
-      const a = s.opamp(260, 120, "U1");
+      const a = s.opamp(260, 120, "LM741");
       s.wire(a.inv, [150, 106], [150, 50]);
       s.part("res", 150, 50, 390, 50, "R 100 kΩ");
       s.wire([390, 50], [390, 200]);
       s.part("cap", 150, 106, 150, 200, "C\n1 µF", { side: -1 }).gnd(150, 200);
       s.wire(a.non, [232, 134], [232, 200]);
       s.part("res", 232, 200, 390, 200, "R1 10 kΩ", { side: -1 });
-      s.part("res", 232, 200, 232, 280, "R2\n10 kΩ").gnd(232, 280);
+      s.part("res", 232, 200, 232, 280, "R2\n10 kΩ").term(232, 284, "6 V ref");
       s.wire(a.out, [390, 120]);
       s.part("res", 390, 120, 490, 120, "1 kΩ");
       s.part("led", 490, 120, 490, 200, "", { color: RED }).gnd(490, 200);
@@ -391,25 +411,27 @@ window.PROJECTS.push(
     },
     size: [550, 320],
     steps: [
-      "Set up the split supply and power the op-amp.",
-      "Positive feedback: connect R1 (10 kΩ) from the output to the + input, and R2 (10 kΩ) from the + input to ground.",
-      "Timing: connect R (100 kΩ) from the output to the − input, and C (1 µF) from the − input to ground.",
-      "Indicator: output → 1 kΩ → LED → ground.",
+      "Set the supply to 12 V and power the LM741: pin 7 to the + rail, pin 4 to the − rail.",
+      "Make a 6 V reference: two 1 kΩ resistors in series across the rails. Their junction is the reference.",
+      "Positive feedback: connect R1 (10 kΩ) from the output to the + input, and R2 (10 kΩ) from the + input to the 6 V reference.",
+      "Timing: connect R (100 kΩ) from the output to the − input, and C (1 µF) from the − input to the − rail.",
+      "Indicator: output → 1 kΩ → LED → − rail.",
       "Run the simulation.",
-      "Probe the output on scope channel 1 and the capacitor on channel 2.",
+      "Show the output and the capacitor voltage together on the scope.",
     ],
-    expect: "The LED flashes about 4 to 5 times a second. The output is a square wave between the two supply rails. The capacitor voltage is a rounded triangle that turns around at about half the rail voltage each way.",
+    expect: "The LED flashes a few times a second. The output is a square wave between its low and high limits. The capacitor voltage is a rounded triangle centred on 6 V that turns around each time it reaches a threshold.",
     fix: [
       "No oscillation? The two feedback paths are swapped: R1 and R2 go to +, R and C go to −.",
+      "Output stuck high or low? Check the reference junction really measures about 6 V.",
       "Too fast to see? Check the capacitor is 1 µF, not 1 nF.",
     ],
     next: [
       "Change R2 to 2.2 kΩ. The thresholds move closer together and the frequency rises. Check it against the formula.",
-      "Remove R and C and drive the − input from a slow sine wave. Watch the output snap cleanly even though the input is smooth.",
+      "Remove R and C and drive the − input from a potentiometer. Sweep it slowly up and down: the output snaps at one voltage going up and at a different one coming down.",
     ],
     quiz: {
       q: "Why does this circuit need positive feedback and not negative?",
-      a: "Negative feedback makes the output settle. Positive feedback makes it latch at a rail, giving two stable states to switch between.",
+      a: "Negative feedback makes the output settle. Positive feedback makes it latch at an extreme, giving two stable states to switch between.",
     },
   },
 

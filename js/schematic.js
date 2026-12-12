@@ -33,7 +33,7 @@
   };
 
   function Sch(w, h, title) {
-    this.w = w; this.h = h; this.title = title || "Circuit schematic"; this.o = [];
+    this.w = w; this.h = h; this.title = title || "Circuit schematic"; this.o = []; this.f = [];
   }
   const P = Sch.prototype;
 
@@ -200,9 +200,21 @@
     return this.text(x + dx, y + 4, label, anchor || "start", "rail");
   };
 
+  /* flow(mA, ...pts): current along a branch, in the direction of conventional current (+ to −).
+     Shown as moving dots; speed is proportional to mA within one schematic. */
+  P.flow = function (mA, ...pts) { this.f.push({ mA, pts }); return this; };
+
+  // Current label, only visible while the flow is shown.
+  P.amp = function (x, y, t, anchor) { return this.text(x, y, t, anchor || "middle", "amp"); };
+
   P.svg = function () {
+    const max = Math.max(0, ...this.f.map((f) => f.mA));
+    const flows = this.f.map((f) => {
+      const speed = Math.max(4, (64 * f.mA) / max);   // px per second
+      return `<polyline class="flow" points="${f.pts.map((p) => p.join(",")).join(" ")}" style="animation-duration:${(16 / speed).toFixed(2)}s"/>`;
+    }).join("");
     return `<svg class="sch" viewBox="0 0 ${this.w} ${this.h}" role="img" aria-label="${esc(this.title)}" ` +
-      `style="max-width:${Math.round(this.w * 1.25)}px">${this.o.join("")}</svg>`;
+      `style="max-width:${Math.round(this.w * 1.25)}px">${this.o.join("")}${flows ? `<g aria-hidden="true">${flows}</g>` : ""}</svg>`;
   };
 
   window.Sch = Sch;

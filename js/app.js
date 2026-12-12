@@ -39,6 +39,9 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  // Like esc(), but keeps the few inline tags the project text uses (V<sub>out</sub>).
+  const rich = (s) => esc(s).replace(/&lt;(\/?)(sub|sup|b|i)&gt;/g, "<$1$2>");
+
   /* ── progress (saved in this browser only) ── */
   let done = new Set();
   try { done = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) {}
@@ -61,7 +64,7 @@
     return `
       <a class="row ${isDone ? "is-done" : ""}" href="project.html?id=${encodeURIComponent(p.id)}">
         <span class="row-no">${p.club ? "" : p.no}</span>
-        <span class="row-main"><span class="row-title">${esc(p.title)}</span><span class="row-sum">${esc(p.summary)}</span></span>
+        <span class="row-main"><span class="row-title">${esc(p.title)}</span><span class="row-sum">${rich(p.summary)}</span></span>
         <span class="row-meta">${(p.classes || []).length ? `<b>${p.classes.map(esc).join(", ")}</b>` : ""}${esc(meta)}</span>
         <span class="row-check" ${isDone ? 'title="Completed"' : ""}>${isDone ? "✓" : ""}</span>
       </a>`;
@@ -141,6 +144,7 @@
 
     // the first circuit of the course, as the opening figure
     const fig = $("#hero-fig"), first = byId("led-resistor");
+    if (fig && first) fig.classList.add("flow-on");
     if (fig && first) fig.innerHTML = schematic(first) +
       `<figcaption>Project ${first.no}, <a href="project.html?id=${first.id}">${esc(first.title)}</a>: a battery, a resistor and an LED. Every project comes with a drawing like this one.</figcaption>`;
 
@@ -179,7 +183,7 @@
 
   /* ──────────────────────── PROJECT ──────────────────────── */
   const list = (items, tag, cls) =>
-    items && items.length ? `<${tag} class="${cls || ""}">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</${tag}>` : "";
+    items && items.length ? `<${tag} class="${cls || ""}">${items.map((x) => `<li>${rich(x)}</li>`).join("")}</${tag}>` : "";
 
   function renderProject() {
     const root = $("#project");
@@ -201,7 +205,9 @@
     const via = onPath ? " in " + esc(myClass) : "";
     const sch = schematic(p);
     const figure = sch
-      ? `<figure class="board">${sch}<figcaption>Dots mark joined wires. Wires that cross without a dot are not connected. Small numbers are chip pin numbers.</figcaption></figure>`
+      ? `<figure class="board">${sch.includes('class="flow"') ? `
+          <div class="flow-bar"><button type="button" class="flow-btn" id="flow" aria-pressed="false">Show current</button>
+          <span class="flow-note">Gold dots move from + to −. Faster dots mean more current. ${esc(p.flowNote || "")}</span></div>` : ""}${sch}<figcaption>Black dots mark joined wires. Wires that cross without a dot are not connected. Small numbers are chip pin numbers.</figcaption></figure>`
       : p.image
         ? `<figure class="board photo"><img src="${esc(p.image)}" alt="Circuit for ${esc(p.title)}"></figure>`
         : "";
@@ -226,7 +232,7 @@
       <section class="block">
         <div class="steps-head"><h2>Build it in CRUMB</h2><span id="step-count"></span><button type="button" class="link-btn" id="step-reset">Reset</button></div>
         <ol class="steps">${p.steps.map((st, n) => `
-          <li><label><input type="checkbox" data-n="${n}" ${ticked.has(n) ? "checked" : ""}><span class="step-n">${n + 1}</span><span>${esc(st)}</span></label></li>`).join("")}</ol>
+          <li><label><input type="checkbox" data-n="${n}" ${ticked.has(n) ? "checked" : ""}><span class="step-n">${n + 1}</span><span>${rich(st)}</span></label></li>`).join("")}</ol>
       </section>` : "";
 
     root.innerHTML = `
@@ -242,7 +248,7 @@
         </div>
         ${p.lab ? `<p class="lab-ref">Companion to ${esc(p.lab)}</p>` : ""}
         <h1>${p.club ? "" : `<span class="p-num">${p.no}</span>`}${esc(p.title)}</h1>
-        <p class="lede">${esc(p.summary)}</p>
+        <p class="lede">${rich(p.summary)}</p>
         ${before.length ? `<div class="flow"><span class="flow-label">Builds on</span>${before.map(link).join("")}</div>` : ""}
       </header>
 
@@ -268,7 +274,7 @@
           ${stepsHtml}
           ${p.code ? section("The code", `
             <div class="code"><button type="button" class="copy" id="copy">Copy</button><pre><code id="code">${esc(p.code)}</code></pre></div>`) : ""}
-          ${section("What should happen", p.expect ? `<p class="expect">${esc(p.expect)}</p>` : "")}
+          ${section("What should happen", p.expect ? `<p class="expect">${rich(p.expect)}</p>` : "")}
           ${section("If it doesn't work", list(p.fix, "ul", "fix"))}
           <div class="done-wrap">
             <button type="button" class="btn done-btn" id="done"></button>
@@ -322,6 +328,13 @@
     };
     btn.addEventListener("click", () => { done.has(p.id) ? done.delete(p.id) : done.add(p.id); save(); paint(); });
     paint();
+
+    const flowBtn = $("#flow");
+    if (flowBtn) flowBtn.addEventListener("click", () => {
+      const on = flowBtn.closest("figure").classList.toggle("flow-on");
+      flowBtn.setAttribute("aria-pressed", on);
+      flowBtn.textContent = on ? "Hide current" : "Show current";
+    });
 
     const copy = $("#copy");
     if (copy) copy.addEventListener("click", () => {
