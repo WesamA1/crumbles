@@ -135,7 +135,25 @@
     );
     return this;
   };
-  B.battery = function () {
+  // diode: first hole is the anode; the pale stripe marks the cathode
+  B.diode = function (hA, hK, text, o) {
+    o = o || {};
+    const a = this.hole(hA), k = this.hole(hK), mx = (a[0] + k[0]) / 2, my = (a[1] + k[1]) / 2;
+    const ang = (Math.atan2(k[1] - a[1], k[0] - a[0]) * 180) / Math.PI;
+    this.parts.push(`<path class="bb-lead" d="M${a} L${k}"/><g transform="translate(${mx},${my}) rotate(${ang})"><rect x="-12" y="-5" width="24" height="10" rx="2" fill="${o.zener ? "#b5532a" : "#22242a"}" stroke="#0e0f12"/><rect x="5" y="-5" width="4" height="10" fill="#d9dce3"/></g>` + pins(a, k));
+    if (text) this.label(mx + (o.dx || 0), my + (o.dy == null ? -10 : o.dy), text, o.anchor);
+    return this;
+  };
+  // potentiometer: three legs in one row, in columns col, col + 1 (the wiper) and col + 2
+  B.pot = function (row, col, text, o) {
+    o = o || {};
+    const l = x(col), r = x(col + 2), cy = Y[row];
+    this.parts.push(`<rect x="${l - 9}" y="${cy - 14}" width="${r - l + 18}" height="28" rx="4" fill="#2f6fd0" stroke="#173a73"/><circle cx="${x(col + 1)}" cy="${cy - 2}" r="8" fill="#e8ecf4" stroke="#173a73"/><path d="M${x(col + 1) - 5},${cy - 5} L${x(col + 1) + 5},${cy + 1}" stroke="#173a73" stroke-width="2" stroke-linecap="round"/>` +
+      [0, 1, 2].map((k) => `<circle class="bb-pin" cx="${x(col + k)}" cy="${cy + 10}" r="2"/>`).join(""));
+    if (text) this.label(x(col + 1) + (o.dx || 0), cy + (o.dy == null ? -19 : o.dy), text, o.anchor);
+    return this;
+  };
+  B.battery = function (name) {
     const p = this.hole("+1"), n = this.hole("-1");
     this.wires.push(
       `<polyline class="bb-wire" stroke="#d7372f" points="30,160 30,${p[1]} ${p[0]},${p[1]}"/><circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#d7372f"/>` +
@@ -143,7 +161,7 @@
     );
     this.parts.push(
       `<rect x="14" y="160" width="58" height="92" rx="6" fill="#2a2e38" stroke="#12141a"/><rect x="14" y="160" width="58" height="22" rx="6" fill="#c9a227"/>` +
-      `<text class="bb-bat" x="43" y="176" text-anchor="middle">+&#160;&#160;&#160;&#160;−</text><text class="bb-bat w" x="43" y="222" text-anchor="middle">9 V</text>`
+      `<text class="bb-bat" x="43" y="176" text-anchor="middle">+&#160;&#160;&#160;&#160;−</text><text class="bb-bat w" x="43" y="222" text-anchor="middle">${esc(name || "9 V")}</text>`
     );
     return this;
   };
@@ -263,6 +281,96 @@
       b.res("c8", "c13", "R 1 kΩ", 1000, { dx: 0, dy: -12, anchor: "middle" });
       b.wire("a13", "-13", BK);
       b.note("e1", "CH1", 0, 22).note("e8", "CH2: across R", 0, 22);
+    },
+    "opamp-noninverting": (b) => {
+      b.battery("12 V");
+      b.wire("+2", "+2b", RW).wire("-3", "-3b", BK);
+      b.chip(10, "LM741");
+      b.wire("a11", "+11", RW);                     // pin 7 to +
+      b.wire("j13", "-13b", BK);                    // pin 4 to −
+      b.res("c12", "c15", "Rf 10 kΩ", 10000, { dx: 0, dy: -12, anchor: "middle" });
+      b.route("e15", "g11", "#e0a800", [[x(15) + 10, Y.e], [x(15) + 10, 246], [x(11), 246]]);   // Rf back to pin 2
+      b.res("i11", "-11b", "R1 10 kΩ", 10000, { dx: -12, dy: 4, anchor: "end" });
+      b.pot("h", 17, "input pot", { dy: -20 });
+      b.wire("j17", "+17b", RW).wire("j19", "-19b", BK);
+      b.route("i18", "i12", "#2e9e4f", [[x(18), 286], [x(12), 286]]);                           // wiper to pin 3
+      b.note("a12", "Vout", 4, -8, "start").note("j12", "Vin", 6, 20, "start");
+    },
+    "opamp-summing": (b) => {
+      b.battery("12 V");
+      b.wire("+2", "+2b", RW).wire("-3", "-3b", BK);
+      b.chip(10, "LM741");
+      b.wire("a11", "+11", RW);
+      b.wire("j13", "-13b", BK);
+      b.res("c12", "c15", "Rf 10 kΩ", 10000, { dx: 0, dy: -12, anchor: "middle" });
+      b.route("e15", "g11", "#e0a800", [[x(15) + 10, Y.e], [x(15) + 10, 246], [x(11), 246]]);
+      b.res("+15b", "h15", "10 kΩ", 10000, { dx: 12, dy: -8 });
+      b.res("i15", "-18b", "10 kΩ", 10000, { dx: 14, dy: 4 });
+      b.route("g15", "g12", "#2e9e4f", [[x(15), 226], [x(12), 226]]);                           // 6 V reference to pin 3
+      b.note("g15", "6 V ref", 34, 4, "start");
+      b.pot("g", 5, "V1 pot");
+      b.wire("j5", "+5b", RW).wire("j7", "-7b", BK);
+      b.res("i11", "i6", "R1 10 kΩ", 10000, { dx: 0, dy: 20, anchor: "middle" });
+      b.note("a12", "Vout", 4, -8, "start");
+      b.label(x(5), Y.c, "R2 and its pot join pin 2", "start").label(x(5), Y.c + 14, "the same way as R1", "start");
+    },
+    "relaxation-oscillator": (b) => {
+      b.battery("12 V");
+      b.wire("+2", "+2b", RW).wire("-3", "-3b", BK);
+      b.chip(10, "LM741");
+      b.wire("a11", "+11", RW);
+      b.wire("j13", "-13b", BK);
+      b.route("d12", "h6", "#e0a800", [[x(12), 162], [x(6) - 10, 162], [x(6) - 10, Y.h]]);     // output round to the left
+      b.res("g11", "g6", "R 100 kΩ", 100000, { dx: 0, dy: -12, anchor: "middle" });
+      b.cap("j11", "-11b", "C 1 µF", { dx: -14, dy: 4, anchor: "end" });
+      b.wire("a12", "a16", "#e0a800");                                                          // output along the top
+      b.res("c16", "g17", "R1 10 kΩ", 10000, { dx: 12, dy: 12 });
+      b.route("h12", "i17", "#2e9e4f", [[x(12), 266], [x(17), 266]]);                           // pin 3 out to column 17
+      b.res("j17", "j20", "R2 10 kΩ", 10000, { dx: 0, dy: 20, anchor: "middle" });
+      b.res("+20b", "h20", "1 kΩ", 1000, { dx: 12, dy: -18 });
+      b.res("i20", "-22b", "1 kΩ", 1000, { dx: 16, dy: -8 });
+      b.res("d16", "d20", "1 kΩ", 1000, { dx: 0, dy: -12, anchor: "middle" });
+      b.led("e20", "e22", RED, "");
+      b.wire("a22", "-22", BK);
+    },
+    "diode-curve": (b) => {
+      b.battery("0–5 V");
+      b.res("+5", "c5", "R 470 Ω", 470);
+      b.diode("d5", "d9", "D1");
+      b.wire("a9", "-9", BK);
+      b.note("e5", "VD: measure across the diode", 0, 22, "start");
+    },
+    "rectifier": (b) => {
+      b.gen("a1", "sine 5 V");
+      b.diode("c1", "c6", "D1");
+      b.res("b6", "b11", "RL 1 kΩ", 1000, { dx: 0, dy: -12, anchor: "middle" });
+      b.cap("d6", "d11", "C 100 µF: add in step 5", { polar: true, dx: 22, dy: 26 });
+      b.wire("a11", "-11", BK);
+      b.note("e1", "CH1", 0, 22).note("e6", "CH2", -6, 22);
+    },
+    "zener-regulator": (b) => {
+      b.battery();
+      b.res("+5", "c5", "RS 220 Ω", 220, { dx: -14, anchor: "end" });
+      b.diode("b9", "b5", "Zener 5.1 V", { zener: true, dx: 12, dy: -10, anchor: "start" });
+      b.wire("a9", "-9", BK);
+      b.res("d5", "d13", "Load RL: add in step 4", 1000, { dx: 0, dy: 20, anchor: "middle" });
+      b.wire("a13", "-13", BK);
+      b.note("e5", "Vout", 0, 24);
+    },
+    "diode-logic": (b) => {
+      b.battery("5 V");
+      b.label(x(5), Y.g, "OR gate").label(x(17), Y.g, "AND gate");
+      b.diode("b3", "b8", "D1");
+      b.diode("d4", "d8", "D2", { dy: 18 });
+      b.res("c8", "c12", "1 kΩ", 1000, { dx: 0, dy: -12, anchor: "middle" });
+      b.wire("a12", "-12", BK);
+      b.wire("+3", "a3", RW).wire("-4", "a4", BK);
+      b.note("e3", "A = 1, B = 0", 0, 22, "start").note("e8", "Y", 0, 22);
+      b.res("+16", "c16", "1 kΩ", 1000, { dx: -12, anchor: "end" });
+      b.diode("d16", "d20", "D3");
+      b.diode("e16", "e19", "D4", { dy: 18 });
+      b.wire("a20", "+20", RW).wire("a19", "-19", BK);
+      b.note("e16", "Y", -14, 4, "end");
     },
     "thevenin": (b) => {
       b.battery();
