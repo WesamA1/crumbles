@@ -91,16 +91,12 @@ h1, h2, h3 { font-family: var(--head); font-weight: 700; line-height: 1.08; marg
 .site-head nav a:hover { border-bottom-color: rgba(255, 255, 255, .45); }
 .theme-btn { background: transparent; color: #fff; border: 1px solid rgba(255, 255, 255, .5); border-radius: 4px; padding: 4px 11px; font: 500 .92rem var(--ui); cursor: pointer; }
 .theme-btn:hover { border-color: var(--gold); color: var(--gold); }
-/* the theme control is drawn as a switch: open in light mode, closed in dark */
-.theme-btn { display: inline-flex; align-items: center; gap: 7px; }
-.theme-btn::before {
-  content: ""; width: 22px; height: 12px; flex: none; background: currentColor;
-  -webkit-mask: var(--sw) center / contain no-repeat; mask: var(--sw) center / contain no-repeat;
-  --sw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='7' cy='17' r='4'/%3E%3Ccircle cx='37' cy='17' r='4'/%3E%3Cpath d='M11 15 L33 4'/%3E%3C/svg%3E");
-}
-:root[data-theme="dark"] .theme-btn::before {
-  --sw: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='7' cy='17' r='4'/%3E%3Ccircle cx='37' cy='17' r='4'/%3E%3Cpath d='M11 17 H33'/%3E%3C/svg%3E");
-}
+/* the theme control is a small circuit: in light mode a closed switch feeds a lit LED,
+   in dark mode the switch is open and the LED is just an unlit diode */
+.theme-btn { display: inline-flex; align-items: center; gap: 8px; }
+.theme-btn svg { width: 58px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn .ti-lamp { fill: var(--gold); stroke: var(--gold); }
+.theme-btn .ti-rays { stroke: var(--gold); stroke-width: 1.8; }
 .site-head nav a[aria-current] { border-bottom-color: var(--gold); }
 
 main { max-width: var(--wrap); margin: 0 auto; padding: 0 20px 72px; }
