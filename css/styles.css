@@ -70,7 +70,7 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.62 var(--body); }
+body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.62 var(--body); }
 a { color: var(--blue); text-underline-offset: 2px; }
 img { max-width: 100%; height: auto; }
 code { font-family: var(--mono); font-size: .88em; background: var(--panel); padding: .1em .3em; border-radius: 3px; }
@@ -284,7 +284,7 @@ table.truth th { background: var(--panel); font-weight: 600; }
 
 /* build area: steps on the left, schematic pinned on the right */
 .build { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 40px; align-items: start; padding-top: 30px; border-top: 1px solid var(--line); }
-.build.no-fig { grid-template-columns: minmax(0, 720px); }
+.build.no-fig { grid-template-columns: minmax(0, 45rem); }
 .build-fig { position: sticky; top: calc(var(--head-h, 62px) + 16px); }
 .build-fig .block { margin-bottom: 0; }
 .steps-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; }
@@ -326,13 +326,33 @@ aside > .btn { text-align: center; }
 .done-btn { width: 100%; }
 .done-btn.is-done { background: var(--page); border-color: var(--ok); color: var(--ok); }
 .done-btn.is-done:hover { background: var(--tint-ok); border-color: var(--ok); }
-.p-after { max-width: 720px; padding-top: 30px; border-top: 1px solid var(--line); }
+.p-after { max-width: 45rem; padding-top: 30px; border-top: 1px solid var(--line); }
 
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; padding-top: 22px; border-top: 2px solid var(--rule); }
 .pager a { color: var(--ink); text-decoration: none; font: 600 1.15rem/1.3 var(--ui); }
 .pager a:hover { text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; }
 .pager small { display: block; font: .88rem var(--ui); color: var(--muted); margin-bottom: 2px; }
 .pager .right { text-align: right; }
+
+/* Wide and ultrawide screens: grow the type and the page together so the
+   column does not shrink to a strip, and give the extra width to the drawings. */
+@media (min-width: 1700px) {
+  :root { --wrap: 1360px; }
+  html { font-size: 112.5%; }
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 64px; }
+  .p-body { grid-template-columns: minmax(0, 1fr) 20rem; gap: 64px; }
+  .build { grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 56px; }
+}
+@media (min-width: 2400px) {
+  :root { --wrap: 1680px; }
+  html { font-size: 125%; }
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 720px); gap: 88px; }
+  .build { gap: 72px; }
+}
+@media (min-width: 3200px) {
+  :root { --wrap: 1920px; }
+  html { font-size: 137.5%; }
+}
 
 @media (max-width: 980px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 36px; }
