@@ -323,6 +323,9 @@ table.truth th { background: var(--panel); font-weight: 600; }
 .flow-btn { flex: none; background: var(--page); color: var(--ink); border: 1px solid var(--pad-line); border-radius: 4px; padding: 4px 12px; font: 600 .9rem var(--ui); cursor: pointer; }
 .flow-btn:hover { border-color: var(--gold); }
 .flow-btn[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--sel-bg); color: var(--sel-ink); }
+.sch [data-m] { display: none; }
+.fm-0 .sch [data-m="0"], .fm-1 .sch [data-m="1"], .fm-2 .sch [data-m="2"], .fm-3 .sch [data-m="3"] { display: inline; }
+.flow-bar-label { font-weight: 600; color: var(--pad-ink); }
 .flow-note { display: none; }
 .flow-on .flow-note { display: inline; }
 .sch .segmap path { fill: none; stroke: var(--warn); stroke-width: 6; stroke-linecap: round; }
@@ -428,4 +431,35 @@ aside > .btn { text-align: center; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
   .row.is-next::after { animation: none; }
+}
+
+.print-btn { margin-top: 16px; }
+.submit { margin-top: 22px; padding: 18px 20px; border: 1px dashed var(--line); max-width: 46rem; }
+.submit h3 { margin: 0 0 6px; font-size: 1.2rem; }
+.submit p { margin: 0 0 12px; }
+.submit p:last-child { margin: 0; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.submit .small { flex: 1 1 16rem; }
+
+/* Printed project sheet: schematic and steps on paper, nothing interactive. */
+@media print {
+  @page { margin: 14mm; }
+  html { font-size: 11pt; }
+  body { background: #fff; }
+  .site-head, .site-foot, .crumbs, .unit-strip, .flow-bar, .pager, .done-wrap, .print-btn, .copy, #step-reset, #step-count, .p-after, .p-head .flow { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .p-body { display: block; }
+  .build { display: flex; flex-direction: column; padding-top: 0; border: 0; }
+  .build-fig { order: -1; }
+  .p-body aside { margin: 0 0 14pt; }
+  .side-card { border: 1px solid #999; }
+  ul.parts { columns: 2; }
+  .build-fig { position: static; margin-bottom: 14pt; }
+  .board { overflow: visible; break-inside: avoid; border-color: #888; }
+  .sch { min-width: 0; max-width: 150mm !important; }
+  .sch .flow, .sch .flow-glow, .sch .t.amp { display: none !important; }
+  .block, .steps li, .formula, .expect, .quiz, .code { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  .code pre { white-space: pre-wrap; }
+  a { color: inherit; text-decoration: none; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

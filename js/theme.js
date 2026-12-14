@@ -21,4 +21,8 @@
     });
     paint();
   });
+  // Paper is always light: print in the light palette, then put the theme back.
+  var before = null;
+  window.addEventListener("beforeprint", function () { before = root.dataset.theme; root.dataset.theme = "light"; });
+  window.addEventListener("afterprint", function () { if (before) root.dataset.theme = before; });
 })();

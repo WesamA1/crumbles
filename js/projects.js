@@ -330,8 +330,12 @@ window.PROJECTS = [
       s.part("res", 500, 60, 500, 150, "R2\n1 kΩ", { side: -1 });
       s.part("led", 500, 150, 500, 240, "", { color: YELLOW });
       s.wire([500, 240], [60, 240]).dot([290, 60], [290, 240]);
+      s.mode("Charging (S1 held)").flow(9, [60, 60], [290, 60], [290, 240], [60, 240], [60, 60]).amp(230, 86, "9 mA, fading");
+      s.mode("Discharging (S2 held)").flow(7, [290, 240], [290, 60], [500, 60], [500, 240], [290, 240]).amp(362, 86, "7 mA, fading");
+      s.cm = null;
     },
     size: [580, 290],
+    flowNote: "Each current is largest at first and fades as the capacitor fills or empties.",
     steps: [
       "Connect the supply to the power rails.",
       "Wire the + rail to button S1, then S1 to R1 (1 kΩ), then R1 to an empty row. Call this row the capacitor row.",
@@ -393,8 +397,13 @@ window.PROJECTS = [
       s.part("res", u.OUT[0], 138, 520, 138, "R3 470 Ω");
       s.part("led", 520, 138, 520, 300, "LED", { color: RED, side: -1 });
       s.dot([150, 40], [150, 90], [150, 180], [150, 300], [210, 138], [410, 40], [410, 90], [430, 300]);
+      s.mode("Output high: C1 charging").flow(0.08, [60, 40], [150, 40], [150, 300]).amp(158, 150, "0.08 mA", "start")
+        .flow(11, u.OUT, [520, 138], [520, 300]).amp(468, 160, "11 mA");
+      s.mode("Output low: C1 discharging").flow(0.1, [150, 180], [150, 90], u.DIS).amp(158, 150, "0.1 mA", "start");
+      s.cm = null;
     },
     size: [580, 340],
+    flowNote: "C1 charges slowly through R1 and R2, then empties through R2 into pin 7. The LED is lit only while the output is high.",
     steps: [
       "Place the 555 across the centre gap of the breadboard. Pin 1 is next to the notch or dot; pins count down one side and back up the other.",
       "Power: wire pin 8 (VCC) and pin 4 (RESET) to the + rail, and pin 1 (GND) to the − rail.",

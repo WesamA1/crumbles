@@ -134,7 +134,7 @@
         ? clubList.map((p) => card(p)).join("")
         : `<div class="empty">
              <h3>${CLUB.length ? "No club projects at this level yet" : "Our own builds are coming soon"}</h3>
-             <p>This is where projects designed by our members will appear. Built something in CRUMB worth sharing? Ask a club officer how to get it posted here.</p>
+             <p>This is where projects designed by our members will appear.</p>
            </div>`;
 
       const path = COURSE.filter(inPath);
@@ -218,9 +218,12 @@
     const prev = group[i - 1], next = group[i + 1];
     const via = onPath ? " in " + esc(myClass) : "";
     const sch = schematic(p);
+    const modes = ((sch.match(/data-modes="([^"]*)"/) || [])[1] || "").split("|").filter(Boolean);
     const figure = sch
       ? `<figure class="board">${sch.includes('class="flow"') ? `
-          <div class="flow-bar"><button type="button" class="flow-btn" id="flow" aria-pressed="false">Show current</button>
+          <div class="flow-bar">${modes.length
+            ? `<span class="flow-bar-label">Show current:</span>${modes.map((m, k) => `<button type="button" class="flow-btn" data-mode="${k}" aria-pressed="false">${esc(m)}</button>`).join("")}`
+            : `<button type="button" class="flow-btn" id="flow" aria-pressed="false">Show current</button>`}
           <span class="flow-note">Gold dots move from + to −. Faster dots mean more current. ${esc(p.flowNote || "")}</span></div>` : ""}${sch}<figcaption>Black dots mark joined wires. Wires that cross without a dot are not connected. Small numbers are chip pin numbers.</figcaption></figure>`
       : p.image
         ? `<figure class="board photo"><img src="${esc(p.image)}" alt="Circuit for ${esc(p.title)}"></figure>`
@@ -264,6 +267,7 @@
         <h1>${p.club ? "" : `<span class="p-num">${p.no}</span>`}${esc(p.title)}</h1>
         <p class="lede">${rich(p.summary)}</p>
         ${before.length ? `<div class="flow"><span class="flow-label">Builds on</span>${before.map(link).join("")}</div>` : ""}
+        <button type="button" class="chip-btn print-btn" id="print">Print this project</button>
       </header>
 
       <div class="p-body">
@@ -349,6 +353,15 @@
       flowBtn.setAttribute("aria-pressed", on);
       flowBtn.textContent = on ? "Hide current" : "Show current";
     });
+
+    const modeBtns = [...document.querySelectorAll(".flow-btn[data-mode]")];
+    modeBtns.forEach((b) => b.addEventListener("click", () => {
+      const fig = b.closest("figure"), on = b.getAttribute("aria-pressed") !== "true";
+      fig.className = "board" + (on ? " flow-on fm-" + b.dataset.mode : "");
+      modeBtns.forEach((x) => x.setAttribute("aria-pressed", on && x === b));
+    }));
+
+    $("#print").addEventListener("click", () => window.print());
 
     const copy = $("#copy");
     if (copy) copy.addEventListener("click", () => {

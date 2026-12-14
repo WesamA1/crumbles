@@ -33,7 +33,7 @@
   };
 
   function Sch(w, h, title) {
-    this.w = w; this.h = h; this.title = title || "Circuit schematic"; this.o = []; this.f = []; this.k = [];
+    this.w = w; this.h = h; this.title = title || "Circuit schematic"; this.o = []; this.f = []; this.k = []; this.modes = []; this.cm = null;
   }
   const P = Sch.prototype;
 
@@ -96,6 +96,7 @@
       '<path class="s" d="M-8,-5 L10,-16 M-8,5 L10,16"/>' +
       '<polygon class="s solid" points="10,16 2,15.5 6,9"/></g>'
     );
+    this.k.push({ x, y, ang: 0, a: -20, b: 20, h: 20 });
     if (label) this.text(x + 26, y + 4, label, "start");
     return { B: [x - 30, y], C: [x + 10, y - 30], E: [x + 10, y + 30] };
   };
@@ -157,6 +158,7 @@
       (p ? '<circle class="s hole" cx="-16" cy="0" r="4"/>' : "") +
       '<path class="s" d="M-12,-11 V11"/><path class="s thick" d="M-6,-14 V14"/></g>'
     );
+    this.k.push({ x, y, ang: 0, a: -14, b: 14, h: 12 });
     if (label) this.text(x + 20, y + 4, label, "start");
     const top = [x + 10, y - 30], bot = [x + 10, y + 30];
     return p ? { G: [x - 30, y], S: top, D: bot } : { G: [x - 30, y], D: top, S: bot };
@@ -203,10 +205,18 @@
 
   /* flow(mA, ...pts): current along a branch, in the direction of conventional current (+ to −).
      Shown as moving dots; speed is proportional to mA within one schematic. */
-  P.flow = function (mA, ...pts) { this.f.push({ mA, pts }); return this; };
+  P.flow = function (mA, ...pts) { this.f.push({ mA, pts, m: this.cm }); return this; };
+
+  // Circuits that behave differently at different moments (charging / discharging)
+  // group their flows: s.mode("Charging").flow(...).amp(...).mode("Discharging")...
+  P.mode = function (name) { this.modes.push(name); this.cm = this.modes.length - 1; return this; };
 
   // Current label, only visible while the flow is shown.
-  P.amp = function (x, y, t, anchor) { return this.text(x, y, t, anchor || "middle", "amp"); };
+  P.amp = function (x, y, t, anchor) {
+    this.text(x, y, t, anchor || "middle", "amp");
+    if (this.cm != null) this.o[this.o.length - 1] = this.o[this.o.length - 1].replace("<text ", `<text data-m="${this.cm}" `);
+    return this;
+  };
 
   let uid = 0;
   P.svg = function () {
@@ -219,8 +229,9 @@
       `<rect x="${k.a}" y="${-k.h}" width="${k.b - k.a}" height="${k.h * 2}" transform="translate(${k.x},${k.y}) rotate(${k.ang})" fill="#000"/>`).join("");
     const flows = this.f.map((f) => {
       const speed = Math.max(5, (60 * f.mA) / max);   // drawing units per second
-      return `<polyline class="flow-glow" points="${pts(f)}"/>` +
-        `<polyline class="flow" points="${pts(f)}" style="animation-duration:${(GAP / speed).toFixed(2)}s"/>`;
+      const m = f.m == null ? "" : ` data-m="${f.m}"`;
+      return `<polyline class="flow-glow"${m} points="${pts(f)}"/>` +
+        `<polyline class="flow"${m} points="${pts(f)}" style="animation-duration:${(GAP / speed).toFixed(2)}s"/>`;
     }).join("");
     const layer = !flows ? "" :
       `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${this.w}" height="${this.h}">` +
@@ -228,7 +239,7 @@
       `<g aria-hidden="true" mask="url(#${id})">${flows}</g>`;
     // flows sit under the symbols and labels; labels carry a paper-coloured halo
     return `<svg class="sch" viewBox="0 0 ${this.w} ${this.h}" role="img" aria-label="${esc(this.title)}" ` +
-      `style="max-width:${Math.round(this.w * 1.25)}px">${layer}${this.o.join("")}</svg>`;
+      `data-modes="${esc(this.modes.join("|"))}" style="max-width:${Math.round(this.w * 1.25)}px">${layer}${this.o.join("")}</svg>`;
   };
 
   // Small stand-alone symbol for use in headings: Sch.icon("res")

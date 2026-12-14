@@ -1,0 +1,79 @@
+name: Submit a club project
+description: Share a circuit you built in CRUMB so it can be posted under Club projects on Crumbles.
+title: "Club project: "
+labels: ["club project"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing your build. Fill in what you can; only the first three fields are required.
+        A club officer will review it and post it on the site.
+  - type: input
+    id: title
+    attributes:
+      label: Project title
+      placeholder: Reaction timer
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: Name to credit
+      description: How you want to be credited on the site. Leave as "Anonymous" if you prefer.
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: What does it do?
+      description: One or two sentences.
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Difficulty
+      options:
+        - Beginner
+        - Intermediate
+        - Advanced
+  - type: input
+    id: time
+    attributes:
+      label: Rough build time
+      placeholder: 30 min
+  - type: textarea
+    id: parts
+    attributes:
+      label: Parts
+      description: One per line, with values.
+      placeholder: |
+        9 V battery
+        Resistor, 470 Ω
+        LED
+  - type: textarea
+    id: steps
+    attributes:
+      label: Build steps
+      description: One step per line, in order.
+  - type: textarea
+    id: expect
+    attributes:
+      label: What should happen when it works?
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea behind it
+      description: Optional. What should someone learn from building this?
+  - type: textarea
+    id: files
+    attributes:
+      label: Screenshot and CRUMB file
+      description: Drag a screenshot of the circuit into this box. If you can, zip your CRUMB save file and drag that in too.
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Before you submit
+      options:
+        - label: This is my own work, and I am happy for it to be posted publicly on Crumbles.
+          required: true

@@ -216,8 +216,11 @@ window.PROJECTS.push(
       s.part("res", u.D8[0], 90, 470, 90, "220 Ω");
       s.part("led", 470, 90, 470, 170, "", { color: BLUE }).gnd(470, 170);
       s.text(250, 250, "power: 9 V supply to VIN and GND", "start", "note");
+      s.flow(0.5, u["5V"], [100, 90], [100, 230]).amp(114, 200, "0.5 mA", "start");
+      s.flow(9, u.D8, [470, 90], [470, 170]).amp(420, 112, "9 mA");
     },
     size: [560, 270],
+    flowNote: "Shown with the button pressed and the LED on.",
     code: `// Each press of the button toggles the LED.
 const int BUTTON = 2;
 const int LED = 8;

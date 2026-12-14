@@ -7,6 +7,8 @@ It is a plain static site: no build step and nothing to install. Open `index.htm
 
 ## Posting a club project
 
+Members submit projects with the **Submit a project** button on the home page. It opens a short form on GitHub, and each submission arrives as an issue labelled `club project`. To post one:
+
 1. Take a screenshot of your circuit in CRUMB and save it to `assets/projects/your-project.png`.
 2. Open `js/club-projects.js`, copy the template at the top into the `CLUB_PROJECTS` list, and fill it in.
 3. Commit and push. The project appears under **Club projects** on the home page.

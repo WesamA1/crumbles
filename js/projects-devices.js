@@ -88,8 +88,13 @@ window.PROJECTS.push(
       s.wire([260, 60], [440, 60]).term(440, 60, "Vout");
       s.wire([370, 200], [110, 200]).gnd(185, 200);
       s.dot([260, 60], [370, 60], [260, 200], [185, 200]);
+      s.mode("Near each peak").flow(12, [110, 200], [110, 60], [260, 60]).flow(4.3, [260, 60], [260, 200], [110, 200]).amp(270, 136, "4.3 mA", "start")
+        .flow(8, [260, 60], [370, 60], [370, 200], [260, 200]).amp(315, 50, "recharge");
+      s.mode("Between peaks").flow(4, [370, 200], [370, 60], [260, 60], [260, 200], [370, 200]).amp(270, 136, "about 4 mA", "start");
+      s.cm = null;
     },
     size: [540, 250],
+    flowNote: "The diode only conducts near each peak. The rest of the time the capacitor feeds the load.",
     steps: [
       "Connect the generator output to the diode's anode. Connect the generator ground to the − rail.",
       "Connect the diode's cathode (stripe) to the 1 kΩ load resistor, and the resistor to the − rail. Leave the capacitor out for now.",
@@ -210,8 +215,11 @@ window.PROJECTS.push(
       s.term(360, 130, "A", "end").term(360, 210, "B", "end");
       s.wire([500, 130], [500, 210]);
       s.wire([500, 170], [548, 170]).term(548, 170, "Y").dot([500, 130], [500, 170]);
+      s.flow(4.3, [70, 70], [210, 70], [210, 240]).amp(140, 92, "4.3 mA");
+      s.flow(4.3, [500, 60], [500, 130], [360, 130]).amp(430, 152, "4.3 mA");
     },
     size: [610, 280],
+    flowNote: "Shown with A high and B low on the OR gate, and A low and B high on the AND gate.",
     steps: [
       "OR gate: connect two diodes with their cathodes (stripes) joined. From that junction, a 1 kΩ resistor goes to ground. The junction is the output Y.",
       "Touch each anode to +5 V for a 1 or ground for a 0. Run the simulation and measure Y for all four input combinations.",
@@ -272,8 +280,11 @@ window.PROJECTS.push(
       s.gnd(350, 210);
       s.wire([350, 150], [420, 150]).term(420, 150, "VC").dot([350, 150]);
       s.text(160, 166, "Vin", "middle", "rail");
+      s.flow(0.05, w, q.B).amp(240, 202, "0.05 mA");
+      s.flow(4.9, [350, 50], q.C, q.E).amp(342, 96, "4.9 mA", "end");
     },
     size: [500, 300],
+    flowNote: "Shown with Vin = 3 V and a gain of 100: the collector current is 100 times the base current.",
     steps: [
       "Place the transistor. Emitter to ground; collector through 1 kΩ to +9 V.",
       "Wire the potentiometer across the supply and connect its wiper through the 47 kΩ resistor to the base.",
@@ -330,8 +341,11 @@ window.PROJECTS.push(
       s.part("src", 100, 190, 100, 300, "sine\n100 mV", { side: -1 }).gnd(100, 300);
       s.part("cap", 100, 190, 250, 190, "C1 1 µF");
       s.wire([350, 160], [420, 160]).term(420, 160, "Vout").dot([350, 160]);
+      s.flow(0.16, [250, 50], [250, 300]).amp(258, 136, "0.16 mA", "start");
+      s.flow(1.9, [350, 50], [350, 300]).amp(342, 96, "1.9 mA", "end");
     },
     size: [520, 340],
+    flowNote: "These are the steady bias currents. The signal is a small ripple on top of them.",
     steps: [
       "Build the bias network: R1 (47 kΩ) from +9 V to the base, R2 (10 kΩ) from the base to ground.",
       "Add R<sub>C</sub> (2.2 kΩ) from +9 V to the collector and R<sub>E</sub> (470 Ω) from the emitter to ground.",
@@ -451,8 +465,10 @@ window.PROJECTS.push(
       s.part("res", 340, 40, 340, 150, "RD\n2.2 kΩ");
       s.gnd(340, 210);
       s.wire([340, 150], [410, 150]).term(410, 150, "Vout").dot([340, 150]);
+      s.flow(2.3, [340, 40], m.D, m.S).amp(332, 96, "2.3 mA", "end");
     },
     size: [500, 300],
+    flowNote: "Shown with Vin high: the transistor is on and pulls Vout low. No current flows into the gate.",
     steps: [
       "Place the MOSFET with its source on ground.",
       "Connect the 2.2 kΩ resistor from +5 V to the drain. The drain is the output.",
