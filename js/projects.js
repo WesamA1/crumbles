@@ -358,7 +358,7 @@ window.PROJECTS = [
   {
     id: "timer-555",
     unit: "ac",
-    classes: ["EE 223", "CPE 271"],
+    classes: ["CPE 271"],
     title: "555 timer blinker",
     level: "Intermediate",
     topic: "Timers",
