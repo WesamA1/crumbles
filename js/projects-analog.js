@@ -4,7 +4,7 @@ window.PROJECTS.push(
   {
     id: "what-is-a-signal",
     unit: "signals",
-    classes: [],
+    classes: ["EE 221", "EE 223", "EE 251", "EE 355", "CPE 271", "CPE 310"],
     title: "What is a signal?",
     level: "Beginner",
     topic: "Signals",
@@ -65,7 +65,7 @@ window.PROJECTS.push(
   {
     id: "analog-vs-digital",
     unit: "signals",
-    classes: [],
+    classes: ["EE 221", "EE 223", "EE 251", "EE 355", "CPE 271", "CPE 310"],
     title: "Analog and digital signals",
     level: "Beginner",
     topic: "Signals",

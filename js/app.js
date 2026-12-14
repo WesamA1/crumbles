@@ -65,7 +65,7 @@
       <a class="row ${isDone ? "is-done" : ""}" href="project.html?id=${encodeURIComponent(p.id)}">
         <span class="row-no">${p.club ? "" : p.no}</span>
         <span class="row-main"><span class="row-title">${esc(p.title)}</span><span class="row-sum">${rich(p.summary)}</span></span>
-        <span class="row-meta">${(p.classes || []).length ? `<b>${p.classes.map(esc).join(", ")}</b>` : ""}${esc(meta)}</span>
+        <span class="row-meta">${(p.classes || []).length >= CLASSES.length ? "<b>All classes</b>" : (p.classes || []).length ? `<b>${p.classes.map(esc).join(", ")}</b>` : ""}${esc(meta)}</span>
         <span class="row-check" ${isDone ? 'title="Completed"' : ""}>${isDone ? "✓" : ""}</span>
       </a>`;
   }
@@ -244,7 +244,7 @@
           ${p.topic ? `<span>${esc(p.topic)}</span>` : ""}
           ${p.time ? `<span>${esc(p.time)}</span>` : ""}
           ${p.author ? `<span>by ${esc(p.author)}</span>` : ""}
-          ${(p.classes || []).map((c) => `<a class="class-tag" href="index.html?class=${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}
+          ${(p.classes || []).length >= CLASSES.length ? `<span>All classes</span>` : (p.classes || []).map((c) => `<a class="class-tag" href="index.html?class=${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}
         </div>
         ${p.lab ? `<p class="lab-ref">Companion to ${esc(p.lab)}</p>` : ""}
         <h1>${p.club ? "" : `<span class="p-num">${p.no}</span>`}${esc(p.title)}</h1>
