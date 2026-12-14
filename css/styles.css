@@ -543,6 +543,27 @@ div.quiz { border: 0; padding: 0; }
 .sim-pick { background: var(--page); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 5px 13px; font: 600 .92rem var(--ui); cursor: pointer; }
 .sim-pick[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: var(--page); }
 
+/* breadboard view */
+.view-bar { display: flex; gap: 6px; margin-bottom: 10px; }
+.board:not(.show-bb) > .bb-view { display: none; }
+.board.show-bb > .flow-bar, .board.show-bb > .sch, .board.show-bb > figcaption { display: none; }
+.bbv { display: block; width: 100%; min-width: 420px; height: auto; margin: 0 auto; }
+.bbv .bb-body { fill: #f4f1e6; stroke: #b7b39f; }
+.bbv .bb-gap { fill: #e2decd; }
+.bbv .bb-rail { fill: none; stroke-width: 2; }
+.bbv .bb-rail.plus { stroke: #d7372f; }
+.bbv .bb-rail.minus { stroke: #2f6fd0; }
+.bbv .bb-holes circle { fill: #6f6b5b; }
+.bbv .bb-idx { font: 500 9.5px var(--ui); fill: #8a8674; }
+.bbv .bb-idx.sign { font-size: 14px; font-weight: 700; }
+.bbv .bb-wire { fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.bbv .bb-lead { fill: none; stroke: #8d9199; stroke-width: 2.4; stroke-linecap: round; }
+.bbv .bb-pin { fill: #55585f; }
+.bbv .bb-t { font: 600 11.5px var(--ui); fill: #2c2a20; paint-order: stroke; stroke: #f4f1e6; stroke-width: 3.5px; stroke-linejoin: round; }
+.bbv .bb-bat { font: 700 12px var(--ui); fill: #1a1200; }
+.bbv .bb-bat.w { fill: #fff; font-size: 14px; }
+.bb-cap { color: var(--pad-note); font: .88rem/1.4 var(--ui); margin: 10px 0 0; }
+
 /* Printed project sheet: schematic and steps on paper, nothing interactive. */
 @media print {
   @page { margin: 14mm; }
@@ -561,7 +582,7 @@ div.quiz { border: 0; padding: 0; }
   .sch { min-width: 0; max-width: 150mm !important; }
   .sch .flow, .sch .flow-glow, .sch .t.amp { display: none !important; }
   .block, .steps li, .formula, .expect, .quiz, .code { break-inside: avoid; }
-  .calc, .quiz-res, .sim-block, .bands { display: none; }
+  .calc, .quiz-res, .sim-block, .bands, .view-bar { display: none; }
   h1, h2, h3 { break-after: avoid; }
   .code pre { white-space: pre-wrap; }
   a { color: inherit; text-decoration: none; }

@@ -258,12 +258,15 @@
     const sim = (window.LOGIC_SIMS || {})[p.id];
     const sch = schematic(p);
     const modes = ((sch.match(/data-modes="([^"]*)"/) || [])[1] || "").split("|").filter(Boolean);
+    const bbFn = (window.BOARDS || {})[p.id];
+    let bb = "";
+    if (bbFn && sch) { const b = new window.Bb(); bbFn(b); bb = b.svg(p.title); }
     const figure = sch
-      ? `<figure class="board">${sch.includes('class="flow"') ? `
+      ? `<figure class="board">${bb ? `<div class="view-bar" role="group" aria-label="Drawing type"><button type="button" class="flow-btn" data-view="sch" aria-pressed="true">Schematic</button><button type="button" class="flow-btn" data-view="bb" aria-pressed="false">Breadboard</button></div>` : ""}${sch.includes('class="flow"') ? `
           <div class="flow-bar">${modes.length
             ? `<span class="flow-bar-label">Show current:</span>${modes.map((m, k) => `<button type="button" class="flow-btn" data-mode="${k}" aria-pressed="false">${esc(m)}</button>`).join("")}`
             : `<button type="button" class="flow-btn" id="flow" aria-pressed="false">Show current</button>`}
-          <span class="flow-note">Gold dots move from + to −. Faster dots mean more current. ${esc(p.flowNote || "")}</span></div>` : ""}${sch}<figcaption>Black dots mark joined wires. Wires that cross without a dot are not connected. Small numbers are chip pin numbers.</figcaption></figure>`
+          <span class="flow-note">Gold dots move from + to −. Faster dots mean more current. ${esc(p.flowNote || "")}</span></div>` : ""}${sch}<figcaption>Black dots mark joined wires. Wires that cross without a dot are not connected. Small numbers are chip pin numbers.</figcaption>${bb ? `<div class="bb-view">${bb}<p class="bb-cap">One way to lay it out. Holes in the same column of a half are joined, so any hole in that column works. A leg marked + is the LED's long leg. Resistor bands show the real colour code.</p></div>` : ""}</figure>`
       : p.image
         ? `<figure class="board photo"><img src="${esc(p.image)}" alt="Circuit for ${esc(p.title)}"></figure>`
         : "";
@@ -404,6 +407,13 @@
     });
     paint();
 
+    document.querySelectorAll(".view-bar .flow-btn").forEach((vb) => vb.addEventListener("click", () => {
+      const fig = vb.closest("figure"), showBb = vb.dataset.view === "bb";
+      fig.classList.toggle("show-bb", showBb);
+      fig.querySelectorAll(".view-bar .flow-btn").forEach((x) => x.setAttribute("aria-pressed", x === vb));
+      const h = fig.closest("section").querySelector("h2");
+      if (h) h.textContent = showBb ? "On the breadboard" : "Schematic";
+    }));
     const flowBtn = $("#flow");
     if (flowBtn) flowBtn.addEventListener("click", () => {
       const on = flowBtn.closest("figure").classList.toggle("flow-on");
