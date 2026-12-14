@@ -388,8 +388,8 @@ window.PROJECTS.push(
     ],
     theory: `
       <p>Feed part of the output back to the <b>+</b> input and the op-amp stops balancing. It slams to one extreme and stays there until the − input crosses a threshold, then slams to the other. The threshold moves each time the output flips. That gap between the two thresholds is <b>hysteresis</b>, and the circuit is a <b>Schmitt trigger</b>.</p>
-      <p>Add a capacitor charging through a resistor from the output, and the circuit chases its own tail: the capacitor climbs toward the upper threshold, the output flips, and the capacitor heads back down toward the lower one. The 555 in the previous unit does the same job with fixed thresholds.</p>
-      <p>As in the previous project, everything is centred on a 6 V reference because the supply is positive only.</p>`,
+      <p>Add a capacitor charging through a resistor from the output, and the circuit chases its own tail: the capacitor climbs toward the upper threshold, the output flips, and the capacitor heads back down toward the lower one. The 555 timer does the same job with fixed thresholds.</p>
+      <p>As in the summing amplifier, everything is centred on a 6 V reference because the supply is positive only.</p>`,
     formula: {
       eq: "T = 2 × R × C × ln((1 + β) ÷ (1 − β)) &nbsp;·&nbsp; β = R2 ÷ (R1 + R2)",
       note: "With R1 = R2, β = ½ and T ≈ 2.2 RC. For 100 kΩ and 1 µF: about 0.22 s, or 4.5 Hz. A 741 does not swing all the way to its supply lines, so expect a somewhat different rate.",

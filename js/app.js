@@ -22,6 +22,17 @@
   const BUILDS = window.BUILDS_ON || {};
   const byId = (id) => COURSE.find((p) => p.id === id);
   const CLASSES = window.CLASSES || [];
+  // A class path = the projects tagged with that class, plus everything they build on,
+  // so nobody following a path lands on a project without its background.
+  const pathCache = {};
+  function pathIds(cls) {
+    if (pathCache[cls]) return pathCache[cls];
+    const ids = new Set();
+    const add = (id) => { if (ids.has(id) || !byId(id)) return; ids.add(id); (BUILDS[id] || []).forEach(add); };
+    COURSE.filter((p) => (p.classes || []).includes(cls)).forEach((p) => add(p.id));
+    return (pathCache[cls] = ids);
+  }
+  const tagged = (p, cls) => (p.classes || []).includes(cls);
   const CLUB = (window.CLUB_PROJECTS || []).map((p) => ({ level: "Beginner", ...p, club: true }));
   const ALL = COURSE.concat(CLUB);
   const LEVELS = ["Beginner", "Intermediate", "Advanced"];
@@ -58,15 +69,17 @@
   }
 
   /* ───────────────────────── HOME ───────────────────────── */
-  function card(p) {
+  function card(p, cls, nextId) {
+    const background = cls && cls !== "All" && !tagged(p, cls);
     const isDone = done.has(p.id);
     const meta = [p.level, p.author ? "by " + p.author : p.time].filter(Boolean).join(", ");
     return `
-      <a class="row ${isDone ? "is-done" : ""}" href="project.html?id=${encodeURIComponent(p.id)}">
+      <a class="row ${isDone ? "is-done" : ""} ${p.id === nextId ? "is-next" : ""}" href="project.html?id=${encodeURIComponent(p.id)}">
+        <span class="row-node" aria-hidden="true"></span>
         <span class="row-no">${p.club ? "" : p.no}</span>
         <span class="row-main"><span class="row-title">${esc(p.title)}</span><span class="row-sum">${rich(p.summary)}</span></span>
-        <span class="row-meta">${(p.classes || []).length >= CLASSES.length ? "<b>All classes</b>" : (p.classes || []).length ? `<b>${p.classes.map(esc).join(", ")}</b>` : ""}${esc(meta)}</span>
-        <span class="row-check" ${isDone ? 'title="Completed"' : ""}>${isDone ? "✓" : ""}</span>
+        <span class="row-meta">${background ? "<b class=\"bg-tag\">Background</b>" : (p.classes || []).length >= CLASSES.length ? "<b>All classes</b>" : (p.classes || []).length ? `<b>${p.classes.map(esc).join(", ")}</b>` : ""}${esc(meta)}</span>
+        ${isDone ? '<span class="vh">Completed</span>' : p.id === nextId ? '<span class="vh">Next up</span>' : ""}
       </a>`;
   }
 
@@ -81,7 +94,7 @@
     store.set(CLASS_KEY, cls);
 
     const draw = () => {
-      const inPath = (p) => cls === "All" || (p.classes || []).includes(cls);
+      const inPath = (p) => cls === "All" || pathIds(cls).has(p.id);
       const show = (p) => inPath(p) && (filter === "All" || p.level === filter);
       const groups = UNITS.length ? UNITS : [{ id: undefined, title: "Projects" }];
 
@@ -89,7 +102,7 @@
       $("#unit-map").innerHTML = !UNITS.length ? "" : UNITS.map((u, i) => {
         const all = COURSE.filter((p) => p.unit === u.id && inPath(p));
         const n = all.filter((p) => done.has(p.id)).length;
-        const state = !all.length ? "is-empty" : n === all.length ? "is-done" : "";
+        const state = !all.length ? "is-empty" : n === all.length ? "is-done" : n ? "has-some" : "";
         return `
           <a class="unit-pill ${state}" href="#unit-${u.id}" data-u="${u.id}" ${all.length ? "" : 'tabindex="-1" aria-disabled="true"'}>
             <span class="unit-pill-top"><b>${i + 1}</b><span>${esc(u.short || u.title)}</span></span>
@@ -98,6 +111,7 @@
           </a>`;
       }).join("");
 
+      const nextId = (COURSE.filter(inPath).find((p) => !done.has(p.id)) || {}).id;
       const html = groups.map((u, i) => {
         const all = COURSE.filter((p) => (!UNITS.length || p.unit === u.id) && inPath(p));
         const list = all.filter(show);
@@ -110,14 +124,14 @@
               <span class="level-count">${n} / ${all.length} done</span>
             </header>
             ${u.blurb ? `<p class="unit-blurb">${esc(u.blurb)}</p>` : ""}
-            <div class="rows">${list.map(card).join("")}</div>
+            <div class="rows wire">${list.map((p) => card(p, cls, nextId)).join("")}</div>
           </section>`;
       }).join("");
       root.innerHTML = html || `<div class="empty"><h3>No projects match these filters</h3><p>Try a different class or difficulty.</p></div>`;
 
       const clubList = CLUB.filter((p) => filter === "All" || p.level === filter);
       $("#club-grid").innerHTML = clubList.length
-        ? clubList.map(card).join("")
+        ? clubList.map((p) => card(p)).join("")
         : `<div class="empty">
              <h3>${CLUB.length ? "No club projects at this level yet" : "Our own builds are coming soon"}</h3>
              <p>This is where projects designed by our members will appear. Built something in CRUMB worth sharing? Ask a club officer how to get it posted here.</p>
@@ -198,8 +212,8 @@
 
     // Following a class path? Then previous/next stay on that path.
     const myClass = store.get(CLASS_KEY, "All");
-    const onPath = !p.club && myClass !== "All" && (p.classes || []).includes(myClass);
-    const group = p.club ? CLUB : onPath ? COURSE.filter((x) => (x.classes || []).includes(myClass)) : COURSE;
+    const onPath = !p.club && myClass !== "All" && pathIds(myClass).has(p.id);
+    const group = p.club ? CLUB : onPath ? COURSE.filter((x) => pathIds(myClass).has(x.id)) : COURSE;
     const i = group.indexOf(p);
     const prev = group[i - 1], next = group[i + 1];
     const via = onPath ? " in " + esc(myClass) : "";

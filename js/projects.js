@@ -245,7 +245,7 @@ window.PROJECTS = [
     level: "Intermediate",
     topic: "Transistors",
     time: "25 min",
-    summary: "Use a tiny current to control a bigger one — the idea behind every digital chip.",
+    summary: "Use a tiny current to control a bigger one: the idea behind every digital chip.",
     learn: [
       "The three terminals of a BJT: base, collector, emitter",
       "How a small base current switches a larger collector current",
@@ -358,7 +358,7 @@ window.PROJECTS = [
   {
     id: "timer-555",
     unit: "ac",
-    classes: [],
+    classes: ["EE 223", "CPE 271"],
     title: "555 timer blinker",
     level: "Intermediate",
     topic: "Timers",
@@ -769,7 +769,7 @@ void loop() {
     ],
     expect: "Red for 3 seconds, green for 3 seconds, yellow for 1 second, then the sequence repeats.",
     fix: [
-      "Nothing happens? Check the Output Log for a compile error. A missing semicolon is the usual cause.",
+      "Nothing happens? Check the code editor's console for a compile error. A missing semicolon is the usual cause.",
       "One LED never lights? Check its direction and that its pin number matches the code.",
       "The code editor menus differ between CRUMB versions. Look for “Edit” or “Script Editor” with the Nano selected.",
     ],

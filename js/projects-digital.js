@@ -253,11 +253,11 @@ void loop() {
     fix: [
       "LED flickers or toggles at random? The pull-down resistor is missing, so D2 floats.",
       "LED only lit while the button is held? The edge test is missing: check the if line.",
-      "Compile error? Check the Output Log for the line number.",
+      "Compile error? Check the code editor's console for the line number.",
       "Nano not running at all? The board needs real power: check the battery reaches VIN and GND.",
     ],
     next: [
-      "Count the presses in a variable and print it with Serial.println(). Open the Output Log to watch it.",
+      "Count the presses in a variable and print it with Serial.println(). Open the serial monitor to watch it.",
       "Remove the resistor and use pinMode(BUTTON, INPUT_PULLUP) with the button wired to ground. The logic is now inverted: fix the code to match.",
     ],
     quiz: {
@@ -279,7 +279,7 @@ void loop() {
     learn: [
       "How an analog-to-digital converter turns a voltage into a number",
       "How PWM fakes an analog output with a fast digital signal",
-      "How to print measurements to the Output Log",
+      "How to print measurements to the serial monitor",
     ],
     theory: `
       <p>This project closes the loop on the whole course. The potentiometer makes an <b>analog</b> signal. The Arduino's <b>analog-to-digital converter</b> (ADC) measures it and reports a number from 0 (0 V) to 1023 (5 V). Now it is digital data and code can do anything with it.</p>
@@ -327,7 +327,7 @@ void loop() {
       "Wire the potentiometer's outer legs to the Nano's 5V and GND pins, and its wiper to A0.",
       "Wire D9 → 220 Ω → LED → ground.",
       "Paste the sketch into the Nano's code editor and save.",
-      "Run the simulation and turn the knob. Watch the LED and the Output Log.",
+      "Run the simulation and turn the knob. Watch the LED and the serial monitor.",
       "Probe D9 with the scope. Turn the knob and watch the pulse width change while the frequency stays the same.",
     ],
     expect: "The LED brightness follows the knob. The serial monitor prints a reading from 0 to 1023 and the matching voltage. On the scope, D9 is a square wave whose HIGH time grows as you turn the knob up.",
