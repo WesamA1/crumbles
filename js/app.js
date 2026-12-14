@@ -68,6 +68,18 @@
     return s.svg();
   }
 
+  // A project number such as 3.4 drawn as a resistor: orange, yellow, gold is 3.4 Ω in the colour code.
+  const BAND = ["#1a1a1a", "#7a4a21", "#d7372f", "#f08a1c", "#f6d32d", "#2e9e4f", "#2f6fd0", "#8a4fbf", "#8c8c8c", "#ffffff"];
+  const BAND_NAME = ["black", "brown", "red", "orange", "yellow", "green", "blue", "violet", "grey", "white"];
+  function bands(no) {
+    const m = /^(\d)\.(\d)$/.exec(String(no));
+    if (!m) return "";
+    const a = +m[1], b = +m[2];
+    return `<svg class="bands" viewBox="0 0 44 12" aria-hidden="true"><title>${no} Ω in the resistor colour code: ${BAND_NAME[a]}, ${BAND_NAME[b]}, gold</title>` +
+      `<path d="M0 6H44"/><rect class="bands-body" x="7" y="1" width="30" height="10" rx="4"/>` +
+      `<rect x="12" y="1" width="3.6" height="10" fill="${BAND[a]}"/><rect x="18.5" y="1" width="3.6" height="10" fill="${BAND[b]}"/><rect x="27.5" y="1" width="3.6" height="10" fill="#c9a227"/></svg>`;
+  }
+
   /* ───────────────────────── HOME ───────────────────────── */
   function card(p, cls, nextId) {
     const background = cls && cls !== "All" && !tagged(p, cls);
@@ -76,7 +88,7 @@
     return `
       <a class="row ${isDone ? "is-done" : ""} ${p.id === nextId ? "is-next" : ""}" href="project.html?id=${encodeURIComponent(p.id)}">
         <span class="row-node" aria-hidden="true"></span>
-        <span class="row-no">${p.club ? "" : p.no}</span>
+        <span class="row-no">${p.club ? "" : p.no + bands(p.no)}</span>
         <span class="row-main"><span class="row-title">${esc(p.title)}</span><span class="row-sum">${rich(p.summary)}</span></span>
         <span class="row-meta">${background ? "<b class=\"bg-tag\">Background</b>" : (p.classes || []).length >= CLASSES.length ? "<b>All classes</b>" : (p.classes || []).length ? `<b>${p.classes.map(esc).join(", ")}</b>` : ""}${esc(meta)}</span>
         ${isDone ? '<span class="vh">Completed</span>' : p.id === nextId ? '<span class="vh">Next up</span>' : ""}
@@ -140,9 +152,24 @@
       const path = COURSE.filter(inPath);
       const total = path.length, n = path.filter((p) => done.has(p.id)).length;
       $("#progress-fill").style.width = (total ? (n / total) * 100 : 0) + "%";
-      $("#progress-text").textContent = cls === "All"
+      const full = total > 0 && n === total;
+      $(".progress").classList.toggle("is-full", full);
+      $("#progress-text").textContent = (cls === "All"
         ? `${n} of ${total} projects completed`
-        : `${cls} path: ${n} of ${total} completed`;
+        : `${cls} path: ${n} of ${total} completed`) + (full ? ". Fully charged." : "");
+      // 6: a unit was just finished on a project page, so send one pulse down its wire
+      let pu = null;
+      try { pu = sessionStorage.getItem("crumbles-pulse"); sessionStorage.removeItem("crumbles-pulse"); } catch (e) {}
+      const wire = pu && $(`#unit-${pu} .rows.wire`);
+      if (wire && "IntersectionObserver" in window) {
+        const io = new IntersectionObserver((en) => {
+          if (!en[0].isIntersecting) return;
+          io.disconnect();
+          wire.classList.add("is-pulsing");
+          setTimeout(() => wire.classList.remove("is-pulsing"), 2600);
+        }, { threshold: 0.25 });
+        io.observe(wire);
+      }
       $("#course-title").textContent = cls === "All" ? "The course" : `Your ${cls} path`;
       const nextUp = path.find((p) => !done.has(p.id));
       const cta = $("#continue");
@@ -228,6 +255,7 @@
         </div>
         <dl class="calc-out" id="calc-out" aria-live="polite"></dl>
       </form>`);
+    const sim = (window.LOGIC_SIMS || {})[p.id];
     const sch = schematic(p);
     const modes = ((sch.match(/data-modes="([^"]*)"/) || [])[1] || "").split("|").filter(Boolean);
     const figure = sch
@@ -285,8 +313,9 @@
           ${section("What you'll learn", list(p.learn, "ul", "learn"))}
           ${section("Before the lab", p.prelab ? list(p.prelab, "ul", "learn") : "")}
           ${section("The idea", (p.theory || "") + (p.formula ? `
-            <div class="formula"><div class="eq">${p.formula.eq.split(/\s*(?:&nbsp;)?\s*·\s*(?:&nbsp;)?\s*/).map((e) => `<span>${e}</span>`).join("")}</div>${p.formula.note ? `<div class="eq-note">${p.formula.note}</div>` : ""}</div>` : ""))}
+            <div class="formula"><div class="eq">${p.formula.eq.split(/\s*&nbsp;·&nbsp;\s*/).map((e) => `<span>${e}</span>`).join("")}</div>${p.formula.note ? `<div class="eq-note">${p.formula.note}</div>` : ""}</div>` : ""))}
           ${calcHtml}
+          ${sim ? `<section class="block sim-block"><h2>Try it: logic simulator</h2><p class="sim-intro">Click an input to flip it between 0 and 1. Gold wires are at logic 1.${sim.variants || sim.table ? " Click a row of the truth table to jump to it." : ""}</p><div class="sim" id="sim"></div></section>` : ""}
         </article>
 
         <aside>
@@ -321,7 +350,10 @@
           ? `<div class="quiz" id="quiz">
                <p class="quiz-q">${p.quiz.q}</p>
                <div class="quiz-opts">${shuffle(choices.map((c, k) => [c, k])).map(([c, k]) => `<button type="button" class="quiz-opt" data-k="${k}">${c}</button>`).join("")}</div>
-               <p class="quiz-fb" id="quiz-fb" aria-live="polite"></p>
+               <div class="quiz-res">
+                 <svg class="quiz-led" id="quiz-led" viewBox="0 0 48 34" aria-hidden="true"><path d="M2 22H16M30 22H46M30 13V31"/><path class="ql-body" d="M16 13V31L30 22Z"/><path class="ql-rays" d="M25 11L31 4M28 4H31V7M33 14L39 7M36 7H39V10"/></svg>
+                 <p class="quiz-fb" id="quiz-fb" aria-live="polite"></p>
+               </div>
              </div>`
           : `<details class="quiz"><summary>${p.quiz.q}</summary><p>${p.quiz.a}</p></details>`) : ""}
         ${after.length ? section("Leads to", `<div class="flow">${after.map(link).join("")}</div>`) : ""}
@@ -360,7 +392,16 @@
       const dot = $('.unit-dots a[aria-current="page"]');
       if (dot) dot.classList.toggle("is-done", d);
     };
-    btn.addEventListener("click", () => { done.has(p.id) ? done.delete(p.id) : done.add(p.id); save(); paint(); });
+    btn.addEventListener("click", () => {
+      done.has(p.id) ? done.delete(p.id) : done.add(p.id); save(); paint();
+      const closed = done.has(p.id) && mates.length > 1 && mates.every((x) => done.has(x.id));
+      const dots = $(".unit-dots");
+      let msg = $("#unit-done");
+      if (!msg) { btn.insertAdjacentHTML("afterend", '<p id="unit-done" class="unit-done" aria-live="polite"></p>'); msg = $("#unit-done"); }
+      msg.textContent = closed ? `Unit ${p.unitNo} complete. The loop is closed.` : "";
+      if (dots) { dots.classList.remove("is-closed"); if (closed) { void dots.offsetWidth; dots.classList.add("is-closed"); } }
+      try { closed ? sessionStorage.setItem("crumbles-pulse", p.unit) : sessionStorage.removeItem("crumbles-pulse"); } catch (e) {}
+    });
     paint();
 
     const flowBtn = $("#flow");
@@ -378,6 +419,8 @@
     }));
 
     $("#print").addEventListener("click", () => window.print());
+
+    if (sim) window.mountLogicSim($("#sim"), sim);
 
     // calculator: recompute on every keystroke
     const calcForm = $("#calc");
@@ -408,7 +451,9 @@
     if (quiz) quiz.addEventListener("click", (e) => {
       const b = e.target.closest(".quiz-opt");
       if (!b || b.disabled) return;
-      const fb = $("#quiz-fb");
+      const fb = $("#quiz-fb"), led = $("#quiz-led");
+      led.classList.remove("is-pop");
+      if (b.dataset.k !== "0") { void led.getBoundingClientRect(); led.classList.add("is-pop"); } else led.classList.add("is-lit");
       if (b.dataset.k === "0") {
         b.classList.add("is-right");
         quiz.querySelectorAll(".quiz-opt").forEach((x) => (x.disabled = true));
