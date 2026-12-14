@@ -120,7 +120,7 @@
         return `
           <section class="level unit" id="unit-${u.id}" data-u="${u.id}">
             <header class="level-head">
-              <h2>${UNITS.length ? `<span class="unit-no">${i + 1}</span>` : ""}${esc(u.title)}</h2>
+              <h2>${UNITS.length ? `<span class="unit-no">${i + 1}</span>` : ""}${esc(u.title)}${u.symbol ? Sch.icon(u.symbol, u.symbolName) : ""}</h2>
               <span class="level-count">${n} / ${all.length} done</span>
             </header>
             ${u.blurb ? `<p class="unit-blurb">${esc(u.blurb)}</p>` : ""}

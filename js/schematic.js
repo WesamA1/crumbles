@@ -33,7 +33,7 @@
   };
 
   function Sch(w, h, title) {
-    this.w = w; this.h = h; this.title = title || "Circuit schematic"; this.o = []; this.f = [];
+    this.w = w; this.h = h; this.title = title || "Circuit schematic"; this.o = []; this.f = []; this.k = [];
   }
   const P = Sch.prototype;
 
@@ -67,6 +67,7 @@
       `<g transform="translate(${mx},${my}) rotate(${ang})"${style}>` +
       `<path class="w" d="M${-L / 2},0 H${s.a} M${s.b},0 H${L / 2}"/>${s.d}</g>`
     );
+    this.k.push({ x: mx, y: my, ang, a: s.a - 2, b: s.b + 2, h: 17 });
     if (type === "bat") {
       const ux = (x1 - x2) / L, uy = (y1 - y2) / L;
       this.text(mx + ux * 16 + (uy ? -14 : 0), my + uy * 16 + (ux ? -12 : 4), "+", "middle", "plus");
@@ -207,15 +208,42 @@
   // Current label, only visible while the flow is shown.
   P.amp = function (x, y, t, anchor) { return this.text(x, y, t, anchor || "middle", "amp"); };
 
+  let uid = 0;
   P.svg = function () {
     const max = Math.max(0, ...this.f.map((f) => f.mA));
+    const GAP = 20;   // distance between charges, in drawing units
+    const id = "sch-m" + (++uid);
+    const pts = (f) => f.pts.map((p) => p.join(",")).join(" ");
+    // Charges are hidden while they pass through a component body, so symbols stay readable.
+    const holes = this.k.map((k) =>
+      `<rect x="${k.a}" y="${-k.h}" width="${k.b - k.a}" height="${k.h * 2}" transform="translate(${k.x},${k.y}) rotate(${k.ang})" fill="#000"/>`).join("");
     const flows = this.f.map((f) => {
-      const speed = Math.max(4, (64 * f.mA) / max);   // px per second
-      return `<polyline class="flow" points="${f.pts.map((p) => p.join(",")).join(" ")}" style="animation-duration:${(16 / speed).toFixed(2)}s"/>`;
+      const speed = Math.max(5, (60 * f.mA) / max);   // drawing units per second
+      return `<polyline class="flow-glow" points="${pts(f)}"/>` +
+        `<polyline class="flow" points="${pts(f)}" style="animation-duration:${(GAP / speed).toFixed(2)}s"/>`;
     }).join("");
+    const layer = !flows ? "" :
+      `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${this.w}" height="${this.h}">` +
+      `<rect width="${this.w}" height="${this.h}" fill="#fff"/>${holes}</mask></defs>` +
+      `<g aria-hidden="true" mask="url(#${id})">${flows}</g>`;
+    // flows sit under the symbols and labels; labels carry a paper-coloured halo
     return `<svg class="sch" viewBox="0 0 ${this.w} ${this.h}" role="img" aria-label="${esc(this.title)}" ` +
-      `style="max-width:${Math.round(this.w * 1.25)}px">${this.o.join("")}${flows ? `<g aria-hidden="true">${flows}</g>` : ""}</svg>`;
+      `style="max-width:${Math.round(this.w * 1.25)}px">${layer}${this.o.join("")}</svg>`;
   };
+
+  // Small stand-alone symbol for use in headings: Sch.icon("res")
+  const ICON = {
+    src: '<circle cx="0" cy="0" r="13"/><path d="M-26,0 H-13 M13,0 H26 M-7,0 q3.5,-8 7,0 t7,0"/>',
+    res: '<path d="M-26,0 H-20 l3.3,-7 6.7,14 6.7,-14 6.7,14 6.7,-14 6.7,14 3.3,-7 H26"/>',
+    cap: '<path d="M-26,0 H-4 M4,0 H26 M-4,-12 V12 M4,-12 V12"/>',
+    opamp: '<path d="M-12,-14 V14 L14,0 Z M-26,-7 H-12 M-26,7 H-12 M14,0 H26"/>',
+    diode: '<path d="M-26,0 H-9 M9,0 H26 M9,-10 V10"/><path class="fill" d="M-9,-10 V10 L9,0 Z"/>',
+    npn: '<circle cx="0" cy="0" r="14"/><path d="M-26,0 H-6 M-6,-8 V8 M-6,-4 L7,-10 V-18 M-6,4 L7,10 V18"/>',
+    and: '<path d="M-10,-12 H0 A12,12 0 0 1 0,12 H-10 Z M-26,-6 H-10 M-26,6 H-10 M12,0 H26"/>',
+    chip: '<rect x="-12" y="-13" width="24" height="26"/><path d="M-26,-7 H-12 M-26,0 H-12 M-26,7 H-12 M12,-7 H26 M12,0 H26 M12,7 H26"/>',
+  };
+  Sch.icon = (type, label) => !ICON[type] ? "" :
+    `<svg class="sym" viewBox="-28 -20 56 40" role="img" aria-label="${esc(label || type)} symbol">${ICON[type]}</svg>`;
 
   window.Sch = Sch;
 })();
