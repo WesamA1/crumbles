@@ -217,6 +217,17 @@
     const i = group.indexOf(p);
     const prev = group[i - 1], next = group[i + 1];
     const via = onPath ? " in " + esc(myClass) : "";
+    const section = (title, body) => (body ? `<section class="block"><h2>${title}</h2>${body}</section>` : "");
+    const choices = (window.QUIZ_CHOICES || {})[p.id];
+    const shuffle = (a) => { for (let k = a.length - 1; k > 0; k--) { const r = Math.floor(Math.random() * (k + 1)); [a[k], a[r]] = [a[r], a[k]]; } return a; };
+    const calc = (window.CALCS || {})[p.id];
+    const calcHtml = !calc ? "" : section(calc.title, `
+      <form class="calc" id="calc">
+        <div class="calc-in">${calc.in.map(([k, l, u, d]) => `
+          <label><span>${esc(l)}</span><span class="calc-field"><input type="number" inputmode="decimal" step="any" name="${k}" value="${d}"><i>${esc(u)}</i></span></label>`).join("")}
+        </div>
+        <dl class="calc-out" id="calc-out" aria-live="polite"></dl>
+      </form>`);
     const sch = schematic(p);
     const modes = ((sch.match(/data-modes="([^"]*)"/) || [])[1] || "").split("|").filter(Boolean);
     const figure = sch
@@ -229,7 +240,6 @@
         ? `<figure class="board photo"><img src="${esc(p.image)}" alt="Circuit for ${esc(p.title)}"></figure>`
         : "";
 
-    const section = (title, body) => (body ? `<section class="block"><h2>${title}</h2>${body}</section>` : "");
     const link = (x) => `<a class="flow-link ${done.has(x.id) ? "is-done" : ""}" href="project.html?id=${x.id}"><b>${x.no}</b>${esc(x.title)}${done.has(x.id) ? '<span aria-label="completed"> ✓</span>' : ""}</a>`;
     const before = (BUILDS[p.id] || []).map(byId).filter(Boolean);
     const after = COURSE.filter((x) => (BUILDS[x.id] || []).includes(p.id));
@@ -276,6 +286,7 @@
           ${section("Before the lab", p.prelab ? list(p.prelab, "ul", "learn") : "")}
           ${section("The idea", (p.theory || "") + (p.formula ? `
             <div class="formula"><div class="eq">${p.formula.eq.split(/\s*(?:&nbsp;)?\s*·\s*(?:&nbsp;)?\s*/).map((e) => `<span>${e}</span>`).join("")}</div>${p.formula.note ? `<div class="eq-note">${p.formula.note}</div>` : ""}</div>` : ""))}
+          ${calcHtml}
         </article>
 
         <aside>
@@ -306,8 +317,13 @@
         ${section("Record and analyse", list(p.record, "ul", "learn"))}
         ${section("Try next", list(p.next, "ul", "next"))}
         ${p.refs ? section("Where this shows up in class", list(p.refs, "ul", "learn")) : ""}
-        ${p.quiz ? section("Check yourself", `
-          <details class="quiz"><summary>${p.quiz.q}</summary><p>${p.quiz.a}</p></details>`) : ""}
+        ${p.quiz ? section("Check yourself", choices
+          ? `<div class="quiz" id="quiz">
+               <p class="quiz-q">${p.quiz.q}</p>
+               <div class="quiz-opts">${shuffle(choices.map((c, k) => [c, k])).map(([c, k]) => `<button type="button" class="quiz-opt" data-k="${k}">${c}</button>`).join("")}</div>
+               <p class="quiz-fb" id="quiz-fb" aria-live="polite"></p>
+             </div>`
+          : `<details class="quiz"><summary>${p.quiz.q}</summary><p>${p.quiz.a}</p></details>`) : ""}
         ${after.length ? section("Leads to", `<div class="flow">${after.map(link).join("")}</div>`) : ""}
       </div>
 
@@ -362,6 +378,48 @@
     }));
 
     $("#print").addEventListener("click", () => window.print());
+
+    // calculator: recompute on every keystroke
+    const calcForm = $("#calc");
+    if (calcForm) {
+      const PRE = [[1e6, "M"], [1e3, "k"], [1, ""], [1e-3, "m"], [1e-6, "µ"], [1e-9, "n"], [1e-12, "p"]];
+      const fmt = (x, unit) => {
+        if (!isFinite(x)) return "–";
+        if (unit === "" || unit === "%") return (Math.abs(x) >= 100 || Number.isInteger(x) ? Math.round(x) : +x.toPrecision(3)) + (unit ? " " + unit : "");
+        if (x === 0) return "0 " + unit;
+        const [m, pre] = PRE.find(([m]) => Math.abs(x) >= m * 0.9995) || PRE[PRE.length - 1];
+        return +(x / m).toPrecision(3) + " " + pre + unit;
+      };
+      const run = () => {
+        const v = {};
+        let ok = true;
+        calc.in.forEach(([k, , , , scale]) => { const n = parseFloat(calcForm.elements[k].value); if (!isFinite(n) || n < 0) ok = false; v[k] = n * scale; });
+        $("#calc-out").innerHTML = !ok
+          ? "<dt>Enter a number in every box.</dt>"
+          : calc.out(v).map(([l, x, u, note]) => `<div><dt>${esc(l)}</dt><dd>${esc(fmt(x, u))}${note ? `<small>${esc(note)}</small>` : ""}</dd></div>`).join("");
+      };
+      calcForm.addEventListener("input", run);
+      calcForm.addEventListener("submit", (e) => e.preventDefault());
+      run();
+    }
+
+    // quiz: wrong picks are crossed out and you try again; the right one shows the working
+    const quiz = $("#quiz");
+    if (quiz) quiz.addEventListener("click", (e) => {
+      const b = e.target.closest(".quiz-opt");
+      if (!b || b.disabled) return;
+      const fb = $("#quiz-fb");
+      if (b.dataset.k === "0") {
+        b.classList.add("is-right");
+        quiz.querySelectorAll(".quiz-opt").forEach((x) => (x.disabled = true));
+        fb.className = "quiz-fb is-right";
+        fb.innerHTML = "<b>Correct.</b> " + p.quiz.a;
+      } else {
+        b.classList.add("is-wrong"); b.disabled = true;
+        fb.className = "quiz-fb";
+        fb.textContent = "Not quite. Try another.";
+      }
+    });
 
     const copy = $("#copy");
     if (copy) copy.addEventListener("click", () => {

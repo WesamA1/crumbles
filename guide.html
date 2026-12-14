@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=17">
-  <script src="js/theme.js?v=17"></script>
+  <link rel="stylesheet" href="css/styles.css?v=19">
+  <script src="js/theme.js?v=19"></script>
 </head>
 <body>
   <header class="site-head">
@@ -38,7 +38,7 @@
           <p>CRUMB Circuit Simulator is a 3D electronics workbench sold on Steam. You place real-looking parts on a breadboard, wire them up, and press run. The circuit behaves as it would on a real bench, including parts failing if you overload them, but nothing costs money to replace.</p>
         </section>
 
-        <section class="block">
+        <section class="block" id="breadboard">
           <h2>How a breadboard is connected</h2>
           <p>A breadboard lets you join parts without soldering. The holes are linked underneath in a fixed pattern:</p>
           <figure class="board">
@@ -92,7 +92,13 @@
           <p>Power is drawn as a battery symbol, labelled with its voltage. The longer plate, marked +, is positive. In CRUMB, use the 9 V battery for most projects. Logic chips need 5 V from a voltage regulator, and the op-amp projects use 12 V.</p>
         </section>
 
-        <section class="block">
+        <section class="block" id="symbol-ref">
+          <h2>Schematic symbols</h2>
+          <p>Every symbol used in the drawings on this site, with what the part does.</p>
+          <div class="symbols" id="symbols"></div>
+        </section>
+
+        <section class="block" id="version">
           <h2>Which CRUMB this is written for</h2>
           <p>The projects follow the current CRUMB described in the <a href="https://crumbsim.com/guide/">official CRUMB guide</a>. That guide is the place to look when a button or menu here does not match what you see.</p>
           <ul class="learn">
@@ -120,19 +126,11 @@
 
       <aside>
         <div class="side-card">
-          <h2>Symbols</h2>
+          <h2>On this page</h2>
           <ul class="parts">
-            <li>Zigzag: resistor</li>
-            <li>Triangle with bar and arrows: LED</li>
-            <li>Long and short plates: battery or supply</li>
-            <li>Circle with a wave: signal generator</li>
-            <li>Triangle with a bar: diode</li>
-            <li>Triangle with + and −: op-amp</li>
-            <li>Two equal plates: capacitor</li>
-            <li>Two circles with a bar: push-button</li>
-            <li>Circle with three leads: transistor</li>
-            <li>Box with labelled pins: chip</li>
-            <li>Three stacked bars: ground (−)</li>
+            <li><a href="#breadboard">How a breadboard is connected</a></li>
+            <li><a href="#symbol-ref">Every schematic symbol</a></li>
+            <li><a href="#version">Which CRUMB this is written for</a></li>
           </ul>
         </div>
         <a class="btn" href="project.html?id=what-is-a-signal">Start project 1.1</a>
@@ -144,5 +142,7 @@
     <p>Crumbles is a student project. It is not affiliated with or endorsed by the makers of CRUMB Circuit Simulator.</p>
     <p>Part names and menus can differ between CRUMB versions. If a part is named differently, search the toolbox for its type.</p>
   </footer>
+  <script src="js/schematic.js?v=19"></script>
+  <script src="js/symbols.js?v=19"></script>
 </body>
 </html>

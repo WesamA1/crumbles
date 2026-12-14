@@ -440,6 +440,40 @@ aside > .btn { text-align: center; }
 .submit p:last-child { margin: 0; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
 .submit .small { flex: 1 1 16rem; }
 
+/* quiz */
+div.quiz { border: 0; padding: 0; }
+.quiz-q { font-weight: 600; margin: 0 0 12px; max-width: 68ch; }
+.quiz-opts { display: grid; gap: 8px; max-width: 34rem; }
+.quiz-opt { text-align: left; background: var(--page); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 9px 14px; font: 1rem/1.4 var(--ui); cursor: pointer; }
+.quiz-opt:hover:not(:disabled) { border-color: var(--blue); }
+.quiz-opt:disabled { cursor: default; }
+.quiz-opt.is-right { border-color: var(--ok); background: var(--tint-ok, var(--panel)); font-weight: 600; }
+.quiz-opt.is-right::after { content: " ✓"; color: var(--ok); }
+.quiz-opt.is-wrong { color: var(--muted); text-decoration: line-through; }
+.quiz-fb { margin: 12px 0 0; min-height: 1.6em; color: var(--muted); max-width: 68ch; }
+.quiz-fb.is-right { color: var(--ink); }
+
+/* calculators */
+.calc { border: 1px solid var(--line); border-left: 4px solid var(--gold); padding: 14px 18px 12px; max-width: 40rem; background: var(--panel); }
+.calc-in { display: flex; flex-wrap: wrap; gap: 12px 22px; }
+.calc-in label { display: grid; gap: 3px; font: 600 .9rem var(--ui); }
+.calc-field { display: flex; align-items: center; gap: 6px; }
+.calc-field input { width: 6.2rem; padding: 6px 8px; font: 1rem var(--ui); color: var(--ink); background: var(--page); border: 1px solid var(--line); border-radius: 4px; }
+.calc-field input:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
+.calc-field i { font-style: normal; font-weight: 500; color: var(--muted); }
+.calc-out { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+.calc-out div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.calc-out dt { font: .95rem var(--ui); color: var(--muted); }
+.calc-out dd { margin: 0; font: 700 1.05rem var(--ui); font-variant-numeric: tabular-nums; text-align: right; }
+.calc-out dd small { display: block; font: 400 .8rem var(--ui); color: var(--muted); }
+
+/* symbol reference */
+.symbols { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0 28px; border-top: 1px solid var(--rule); }
+.sym-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font: .93rem/1.4 var(--ui); color: var(--muted); }
+.sym-row b { display: block; color: var(--ink); font-size: 1rem; }
+.sym-fig { background: var(--pad); border: 1px solid var(--pad-line); }
+.symbols .sch { min-width: 0; width: 96px; }
+
 /* Printed project sheet: schematic and steps on paper, nothing interactive. */
 @media print {
   @page { margin: 14mm; }
@@ -458,8 +492,10 @@ aside > .btn { text-align: center; }
   .sch { min-width: 0; max-width: 150mm !important; }
   .sch .flow, .sch .flow-glow, .sch .t.amp { display: none !important; }
   .block, .steps li, .formula, .expect, .quiz, .code { break-inside: avoid; }
+  .calc, .quiz-fb { display: none; }
   h1, h2, h3 { break-after: avoid; }
   .code pre { white-space: pre-wrap; }
   a { color: inherit; text-decoration: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+.sch.bb .t { stroke: none; }
