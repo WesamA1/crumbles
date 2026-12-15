@@ -68,18 +68,6 @@
     return s.svg();
   }
 
-  // A project number such as 3.4 drawn as a resistor: orange, yellow, gold is 3.4 Ω in the colour code.
-  const BAND = ["#1a1a1a", "#7a4a21", "#d7372f", "#f08a1c", "#f6d32d", "#2e9e4f", "#2f6fd0", "#8a4fbf", "#8c8c8c", "#ffffff"];
-  const BAND_NAME = ["black", "brown", "red", "orange", "yellow", "green", "blue", "violet", "grey", "white"];
-  function bands(no) {
-    const m = /^(\d)\.(\d)$/.exec(String(no));
-    if (!m) return "";
-    const a = +m[1], b = +m[2];
-    return `<svg class="bands" viewBox="0 0 44 12" aria-hidden="true"><title>${no} Ω in the resistor colour code: ${BAND_NAME[a]}, ${BAND_NAME[b]}, gold</title>` +
-      `<path d="M0 6H44"/><rect class="bands-body" x="7" y="1" width="30" height="10" rx="4"/>` +
-      `<rect x="12" y="1" width="3.6" height="10" fill="${BAND[a]}"/><rect x="18.5" y="1" width="3.6" height="10" fill="${BAND[b]}"/><rect x="27.5" y="1" width="3.6" height="10" fill="#c9a227"/></svg>`;
-  }
-
   /* ───────────────────────── HOME ───────────────────────── */
   function card(p, cls, nextId) {
     const background = cls && cls !== "All" && !tagged(p, cls);
@@ -88,7 +76,7 @@
     return `
       <a class="row ${isDone ? "is-done" : ""} ${p.id === nextId ? "is-next" : ""}" href="project.html?id=${encodeURIComponent(p.id)}">
         <span class="row-node" aria-hidden="true"></span>
-        <span class="row-no">${p.club ? "" : p.no + bands(p.no)}</span>
+        <span class="row-no">${p.club ? "" : p.no}</span>
         <span class="row-main"><span class="row-title">${esc(p.title)}</span><span class="row-sum">${rich(p.summary)}</span></span>
         <span class="row-meta">${background ? "<b class=\"bg-tag\">Background</b>" : (p.classes || []).length >= CLASSES.length ? "<b>All classes</b>" : (p.classes || []).length ? `<b>${p.classes.map(esc).join(", ")}</b>` : ""}${esc(meta)}</span>
         ${isDone ? '<span class="vh">Completed</span>' : p.id === nextId ? '<span class="vh">Next up</span>' : ""}

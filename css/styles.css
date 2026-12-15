@@ -476,11 +476,6 @@ div.quiz { border: 0; padding: 0; }
 .sym-fig { background: var(--pad); border: 1px solid var(--pad-line); }
 .symbols .sch { min-width: 0; width: 96px; }
 
-/* project number as a resistor in the colour code */
-.bands { display: block; width: 42px; height: 12px; margin-top: 6px; }
-.bands path { stroke: var(--muted); stroke-width: 1.4; fill: none; }
-.bands-body { fill: #dcc79a; }
-
 /* footer ground drains current while the pointer rests on it */
 .site-foot { --gx: calc(max(20px, (100% - var(--wrap)) / 2) + 6px); }
 .gnd-hit { position: absolute; top: -10px; left: calc(var(--gx) - 8px); width: 44px; height: 42px; }
@@ -584,7 +579,7 @@ div.quiz { border: 0; padding: 0; }
   .sch { min-width: 0; max-width: 150mm !important; }
   .sch .flow, .sch .flow-glow, .sch .t.amp { display: none !important; }
   .block, .steps li, .formula, .expect, .quiz, .code { break-inside: avoid; }
-  .calc, .quiz-res, .sim-block, .bands, .view-bar { display: none; }
+  .calc, .quiz-res, .sim-block, .view-bar { display: none; }
   h1, h2, h3 { break-after: avoid; }
   .code pre { white-space: pre-wrap; }
   a { color: inherit; text-decoration: none; }
