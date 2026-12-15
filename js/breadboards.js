@@ -153,6 +153,16 @@
     if (text) this.label(x(col + 1) + (o.dx || 0), cy + (o.dy == null ? -19 : o.dy), text, o.anchor);
     return this;
   };
+  // transistor: three legs side by side in one row, starting at column col.
+  // letters names the legs left to right, e.g. "CBE" or "SGD"
+  B.tr = function (row, col, letters, name, o) {
+    o = o || {};
+    const l = x(col) - 10, r = x(col + 2) + 10, cy = Y[row];
+    this.parts.push(`<path d="M${l},${cy + 9} V${cy - 3} a8,8 0 0 1 8,-8 H${r - 8} a8,8 0 0 1 8,8 V${cy + 9} Z" fill="${o.p ? "#3a2f55" : "#22242a"}" stroke="#0e0f12"/>` +
+      letters.split("").map((c, k) => `<text class="bb-num big" x="${x(col + k)}" y="${cy + 4}" text-anchor="middle">${c}</text>`).join(""));
+    if (name) this.label(x(col + 1), cy - 16, name);
+    return this;
+  };
   B.battery = function (name) {
     const p = this.hole("+1"), n = this.hole("-1");
     this.wires.push(
@@ -281,6 +291,99 @@
       b.res("c8", "c13", "R 1 kΩ", 1000, { dx: 0, dy: -12, anchor: "middle" });
       b.wire("a13", "-13", BK);
       b.note("e1", "CH1", 0, 22).note("e8", "CH2: across R", 0, 22);
+    },
+    "transistor-switch": (b) => {
+      b.battery();
+      b.wire("+22", "+22b", RW);
+      b.wire("+4", "a4", RW);
+      b.led("b4", "b6", RED, "LED", { dy: 24 });
+      b.res("d6", "d10", "R2 470 Ω", 470, { dx: 0, dy: 20, anchor: "middle" });
+      b.tr("c", 10, "CBE", "Q1");
+      b.wire("a12", "-12", BK);
+      b.res("d11", "d15", "R1 10 kΩ", 10000, { dx: 6, dy: 20, anchor: "middle" });
+      b.button(15, "");
+      b.label(x(18) + 6, Y.e + 4, "S1", "start");
+      b.wire("j17", "+17b", RW);
+    },
+    "bjt-regions": (b) => {
+      b.battery();
+      b.pot("c", 3, "10 kΩ pot", { dx: 26, dy: -19 });
+      b.wire("a3", "+3", RW).wire("a5", "-5", BK);
+      b.res("e4", "e9", "RB 47 kΩ", 47000, { dx: 0, dy: 20, anchor: "middle" });
+      b.route("d9", "e13", "#2e9e4f", [[x(9), 162], [x(13), 162]]);
+      b.tr("c", 12, "CBE", "Q1");
+      b.res("+12", "b12", "RC 1 kΩ", 1000, { dx: -12, dy: -8, anchor: "end" });
+      b.wire("a14", "-14", BK);
+      b.note("d4", "Vin", -12, 4, "end").note("e12", "VC", -4, 22);
+    },
+    "ce-amplifier": (b) => {
+      b.battery();
+      b.tr("c", 12, "CBE", "Q1", {});
+      b.res("+12", "b12", "RC 2.2 kΩ", 2200, { dx: -12, dy: -22, anchor: "end" });
+      b.res("+13", "b13", "", 47000);
+      b.label(x(13) + 12, 72, "R1 47 kΩ", "start");
+      b.res("d14", "d18", "RE 470 Ω", 470, { dx: 0, dy: 20, anchor: "middle" });
+      b.wire("a18", "-18", BK);
+      b.route("d13", "d7", "#2e9e4f", [[x(13), 162], [x(7), 162]]);                              // base out to column 7
+      b.res("e7", "e3", "R2 10 kΩ", 10000, { dx: 0, dy: 20, anchor: "middle" });
+      b.wire("a3", "-3", BK);
+      b.cap("b7", "b4", "C1 1 µF", { dy: -12 });
+      b.note("b4", "from generator", -6, 22, "start");
+      b.label(x(1), Y.h, "Generator ground goes to the − rail.", "start");
+      b.note("e12", "Vout", -4, 22);
+    },
+    "nmos-switch": (b) => {
+      b.battery("5 V");
+      b.pot("c", 3, "10 kΩ pot", { dx: 26, dy: -19 });
+      b.wire("a3", "+3", RW).wire("a5", "-5", BK);
+      b.route("d4", "d13", "#2e9e4f", [[x(4), 162], [x(13), 162]]);
+      b.tr("c", 12, "SGD", "M1");
+      b.wire("a12", "-12", BK);
+      b.res("+18", "c18", "220 Ω", 220);
+      b.led("e18", "e14", RED, "LED", { dy: 26 });
+    },
+    "nmos-inverter": (b) => {
+      b.battery("5 V");
+      b.pot("c", 3, "10 kΩ pot", { dx: 26, dy: -19 });
+      b.wire("a3", "+3", RW).wire("a5", "-5", BK);
+      b.route("d4", "d13", "#2e9e4f", [[x(4), 162], [x(13), 162]]);
+      b.tr("c", 12, "SGD", "M1");
+      b.wire("a12", "-12", BK);
+      b.res("+14", "b14", "RD 2.2 kΩ", 2200);
+      b.note("d4", "Vin", -12, 4, "end").note("e14", "Vout", 10, 4, "start");
+    },
+    "cmos-inverter": (b) => {
+      b.battery("5 V");
+      b.pot("c", 3, "10 kΩ pot", { dx: 26, dy: -19 });
+      b.wire("a3", "+3", RW).wire("a5", "-5", BK);
+      b.tr("c", 10, "SGD", "PMOS", { p: true });
+      b.tr("c", 15, "SGD", "NMOS");
+      b.wire("a10", "+10", RW).wire("a15", "-15", BK);
+      b.route("d4", "d11", "#2e9e4f", [[x(4), 162], [x(11), 162]]);                              // input to PMOS gate
+      b.route("e11", "e16", "#2e9e4f", [[x(11), 182], [x(16), 182]]);                            // gates joined
+      b.route("d12", "d17", "#e0a800", [[x(12), 162], [x(17), 162]]);                            // drains joined
+      b.note("d4", "Vin", -12, 4, "end").note("b17", "Vout", 10, 4, "start");
+    },
+    "cmos-nand": (b) => {
+      b.battery("5 V");
+      b.wire("-21", "-21b", BK);
+      b.tr("c", 5, "SGD", "PMOS", { p: true });
+      b.tr("c", 10, "SGD", "PMOS", { p: true });
+      b.tr("h", 5, "SGD", "NMOS");
+      b.tr("h", 10, "SGD", "NMOS");
+      b.wire("b5", "+5", RW).wire("b10", "+10", RW);
+      b.route("d7", "d12", "#e0a800", [[x(7), 162], [x(12), 162]]);                              // PMOS drains: Y
+      b.wire("e7", "f7", "#e0a800");                                                             // Y down to the upper NMOS
+      b.wire("e6", "f6", "#2e9e4f").wire("e11", "f11", "#2e9e4f");                               // gates A and B
+      b.route("i5", "i12", "#8a4fbf", [[x(5), 286], [x(12), 286]]);                              // NMOS in series
+      b.wire("j10", "-10b", BK);
+      b.wire("a6", "+6", RW).wire("a11", "-11", BK);
+      b.res("b12", "b16", "470 Ω", 470, { dx: 0, dy: -12, anchor: "middle" });
+      b.led("c16", "c18", RED, "LED");
+      b.wire("a18", "-18", BK);
+      b.label(x(14), Y.h - 4, "Inputs: A is column 6, B is column 11.", "start");
+      b.label(x(14), Y.h + 10, "Jumper each to + for 1 or − for 0.", "start");
+      b.label(x(14), Y.h + 24, "Shown: A = 1, B = 0.", "start");
     },
     "opamp-noninverting": (b) => {
       b.battery("12 V");
