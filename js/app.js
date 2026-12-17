@@ -247,14 +247,20 @@
     const sch = schematic(p);
     const modes = ((sch.match(/data-modes="([^"]*)"/) || [])[1] || "").split("|").filter(Boolean);
     const bbFn = (window.BOARDS || {})[p.id];
-    let bb = "";
-    if (bbFn && sch) { const b = new window.Bb(); bbFn(b); bb = b.svg(p.title); }
+    let bb = "", bbNote = "";
+    if (bbFn && sch) { const b = new window.Bb(); bbFn(b);
+      const wide = b.cols > 22;
+      bb = `<div class="bb-scroll"${wide ? ' tabindex="0" role="region" aria-label="Breadboard layout, scrolls sideways"' : ""}>${b.svg(p.title)}</div>`;
+      bbNote = (wide ? `<span class="bb-hint">Scroll sideways to see the whole board.</span> ` : "") + "One way to lay it out.";
+      if (b.net.some((q) => q.kind === "tr")) bbNote += " Transistor leg order differs between parts: follow the letters on the body and check your part in CRUMB.";
+      if (b.net.some((q) => q.kind === "seg7")) bbNote += " Display pin order differs between parts: follow the letters and check yours in CRUMB.";
+    }
     const figure = sch
       ? `<figure class="board">${bb ? `<div class="view-bar" role="group" aria-label="Drawing type"><button type="button" class="flow-btn" data-view="sch" aria-pressed="true">Schematic</button><button type="button" class="flow-btn" data-view="bb" aria-pressed="false">Breadboard</button></div>` : ""}${sch.includes('class="flow"') ? `
           <div class="flow-bar">${modes.length
             ? `<span class="flow-bar-label">Show current:</span>${modes.map((m, k) => `<button type="button" class="flow-btn" data-mode="${k}" aria-pressed="false">${esc(m)}</button>`).join("")}`
             : `<button type="button" class="flow-btn" id="flow" aria-pressed="false">Show current</button>`}
-          <span class="flow-note">Gold dots move from + to −. Faster dots mean more current. ${esc(p.flowNote || "")}</span></div>` : ""}${sch}<figcaption>Black dots mark joined wires. Wires that cross without a dot are not connected. Small numbers are chip pin numbers.</figcaption>${bb ? `<div class="bb-view">${bb}<p class="bb-cap">One way to lay it out. Holes in the same column of a half are joined, so any hole in that column works. A leg marked + is the long, positive leg. Part bodies and jumpers can pass over holes and each other: only their ends connect. Transistor leg order differs between parts: follow the letters on the body and check your part in CRUMB.</p></div>` : ""}</figure>`
+          <span class="flow-note">Gold dots move from + to −. Faster dots mean more current. ${esc(p.flowNote || "")}</span></div>` : ""}${sch}<figcaption>Black dots mark joined wires. Wires that cross without a dot are not connected. Small numbers are chip pin numbers.</figcaption>${bb ? `<div class="bb-view">${bb}<p class="bb-cap">${bbNote} Holes in the same column of a half are joined, so any hole in that column works. A leg marked + is the long, positive leg. Part bodies and jumpers can pass over holes and each other: only their ends connect.</p></div>` : ""}</figure>`
       : p.image
         ? `<figure class="board photo"><img src="${esc(p.image)}" alt="Circuit for ${esc(p.title)}"></figure>`
         : "";

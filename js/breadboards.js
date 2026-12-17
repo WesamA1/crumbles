@@ -3,13 +3,13 @@
    along the top, "+5b" and "-5b" along the bottom. Rows a to e of a column are joined,
    as are rows f to j; the two halves are separate. */
 (function () {
-  const P = 20, X0 = 110, COLS = 22, W = 566, H = 388;
+  const P = 20, X0 = 110, H = 388;
   const Y = { "+": 34, "-": 54, a: 92, b: 112, c: 132, d: 152, e: 172, f: 216, g: 236, h: 256, i: 276, j: 296, "+b": 334, "-b": 354 };
   const BAND = ["#1a1a1a", "#7a4a21", "#d7372f", "#f08a1c", "#f6d32d", "#2e9e4f", "#2f6fd0", "#8a4fbf", "#8c8c8c", "#ffffff"];
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const x = (c) => X0 + (c - 1) * P;
 
-  function Bb() { this.wires = []; this.parts = []; this.labels = []; }
+  function Bb() { this.wires = []; this.parts = []; this.labels = []; this.cols = 22; this.side = 0; this.net = []; }
   const B = Bb.prototype;
   B.hole = function (h) {
     let m = /^([a-j])(\d+)$/.exec(h);
@@ -18,6 +18,10 @@
     if (m) return [x(+m[2]), Y[m[1] + m[3]]];
     throw new Error("Unknown breadboard hole: " + h);
   };
+  // board width in columns, for circuits that need more than the usual 22
+  B.size = function (cols) { this.cols = cols; return this; };
+  // every part notes which holes its legs use, so the wiring can be checked against the schematic
+  B.rec = function (kind, name, legs) { this.net.push({ kind, name: name || "", legs }); };
   B.label = function (px, py, text, anchor) {
     this.labels.push(`<text class="bb-t" x="${px}" y="${py}" text-anchor="${anchor || "middle"}">${esc(text)}</text>`);
     return this;
@@ -25,12 +29,14 @@
   // label next to a hole: note("e5", "Vout", dx, dy)
   B.note = function (h, text, dx, dy, anchor) { const p = this.hole(h); return this.label(p[0] + (dx || 0), p[1] + (dy || 0), text, anchor); };
   B.wire = function (h1, h2, color) {
+    this.rec("wire", "", { a: h1, b: h2 });
     const a = this.hole(h1), b = this.hole(h2), c = color || "#2e9e4f";
     this.wires.push(`<path class="bb-wire" stroke="${c}" d="M${a} L${b}"/><circle cx="${a[0]}" cy="${a[1]}" r="3.6" fill="${c}"/><circle cx="${b[0]}" cy="${b[1]}" r="3.6" fill="${c}"/>`);
     return this;
   };
   // resistor between two holes, with real colour bands worked out from its value in ohms
   B.res = function (h1, h2, text, ohms, o) {
+    this.rec("res", text || String(ohms), { a: h1, b: h2 });
     o = o || {};
     const a = this.hole(h1), b = this.hole(h2), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
@@ -49,6 +55,7 @@
   };
   // LED: first hole is the anode (long leg, marked +)
   B.led = function (hA, hK, color, text, o) {
+    this.rec("led", text, { A: hA, K: hK });
     o = o || {};
     const a = this.hole(hA), k = this.hole(hK), mx = (a[0] + k[0]) / 2, my = (a[1] + k[1]) / 2;
     this.parts.push(
@@ -56,12 +63,13 @@
       `<circle cx="${mx - 3}" cy="${my - 3}" r="3" fill="rgba(255,255,255,.55)"/>` +
       `<circle class="bb-pin" cx="${a[0]}" cy="${a[1]}" r="2.6"/><circle class="bb-pin" cx="${k[0]}" cy="${k[1]}" r="2.6"/>`
     );
-    this.label(a[0], a[1] - 9, "+");
+    this.label(a[0] + (o.px || 0), a[1] + (o.py == null ? -9 : o.py), "+");
     if (text) this.label(mx + (o.dx || 0), my + (o.dy == null ? 26 : o.dy), text, o.anchor);
     return this;
   };
   // tactile button across the centre gap, legs in columns col and col + 2
   B.button = function (col, text) {
+    this.rec("button", text, { tl: "e" + col, tr: "e" + (col + 2), bl: "f" + col, br: "f" + (col + 2) });
     const l = x(col), r = x(col + 2);
     this.parts.push(
       [[l, Y.e], [r, Y.e], [l, Y.f], [r, Y.f]].map(([px, py]) => `<circle class="bb-pin" cx="${px}" cy="${py}" r="2.8"/>`).join("") +
@@ -74,12 +82,14 @@
   const pins = (a, b) => `<circle class="bb-pin" cx="${a[0]}" cy="${a[1]}" r="2.6"/><circle class="bb-pin" cx="${b[0]}" cy="${b[1]}" r="2.6"/>`;
   // a jumper that bends around other parts: pts are extra [x, y] corners between the two holes
   B.route = function (h1, h2, color, pts) {
+    this.rec("wire", "", { a: h1, b: h2 });
     const a = this.hole(h1), b = this.hole(h2), c = color || "#e0a800";
     this.wires.push(`<polyline class="bb-wire" stroke="${c}" points="${[a].concat(pts, [b]).map((q) => q.join(",")).join(" ")}"/><circle cx="${a[0]}" cy="${a[1]}" r="3.6" fill="${c}"/><circle cx="${b[0]}" cy="${b[1]}" r="3.6" fill="${c}"/>`);
     return this;
   };
   // resistor standing on end, for two holes right next to each other
   B.resUp = function (h1, h2, text, o) {
+    this.rec("res", text, { a: h1, b: h2 });
     o = o || {};
     const a = this.hole(h1), b = this.hole(h2);
     this.parts.push(`<path class="bb-lead" d="M${a} Q${(a[0] + b[0]) / 2},${a[1] - 16} ${b}"/><circle cx="${a[0]}" cy="${a[1]}" r="6.5" fill="#dcc38d" stroke="#a48b55"/><circle class="bb-pin" cx="${b[0]}" cy="${b[1]}" r="2.6"/>`);
@@ -88,6 +98,7 @@
   };
   // capacitor. Electrolytic (polarised) when o.polar is set: the first hole is the + leg
   B.cap = function (h1, h2, text, o) {
+    this.rec("cap", text, { p: h1, n: h2 });
     o = o || {};
     const a = this.hole(h1), b = this.hole(h2), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     const ux = (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]), uy = (b[1] - a[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -99,6 +110,7 @@
     return this;
   };
   B.ind = function (h1, h2, text, o) {
+    this.rec("ind", text, { a: h1, b: h2 });
     o = o || {};
     const a = this.hole(h1), b = this.hole(h2), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
     const ang = (Math.atan2(b[1] - a[1], b[0] - a[0]) * 180) / Math.PI;
@@ -107,22 +119,72 @@
     if (text) this.label(mx + (o.dx || 0), my + (o.dy == null ? -13 : o.dy), text, o.anchor);
     return this;
   };
-  // 8-pin chip across the centre gap, notch on the left. Pin 1 is bottom-left; numbers run
-  // along the bottom and back along the top, so pin 8 sits above pin 1.
-  B.pin = function (col, n) { return n <= 4 ? "f" + (col + n - 1) : "e" + (col + 8 - n); };
-  B.chip = function (col, name) {
-    const l = x(col) - 9, r = x(col + 3) + 9, t = Y.e + 4, bt = Y.f - 4;
+  // chip across the centre gap, notch on the left. Pin 1 is bottom-left; numbers run along the
+  // bottom and back along the top, so the last pin sits above pin 1.
+  B.pin = function (col, n, total) { total = total || 8; return n <= total / 2 ? "f" + (col + n - 1) : "e" + (col + total - n); };
+  B.chip = function (col, name, total) {
+    total = total || 8;
+    const half = total / 2, l = x(col) - 9, r = x(col + half - 1) + 9, t = Y.e + 4, bt = Y.f - 4, legs = {};
     let o = "";
-    for (let n = 1; n <= 8; n++) {
-      const h = this.hole(this.pin(col, n));
-      o += `<circle class="bb-pin" cx="${h[0]}" cy="${h[1]}" r="2.8"/><text class="bb-num" x="${h[0]}" y="${n <= 4 ? bt - 4 : t + 10}" text-anchor="middle">${n}</text>`;
+    for (let n = 1; n <= total; n++) {
+      const hn = this.pin(col, n, total), h = this.hole(hn);
+      legs[n] = hn;
+      o += `<circle class="bb-pin" cx="${h[0]}" cy="${h[1]}" r="2.8"/><text class="bb-num" x="${h[0]}" y="${n <= half ? bt - 4 : t + 10}" text-anchor="middle">${n}</text>`;
     }
+    this.rec("chip", name, legs);
+    // wide chips carry their name on the body, like the real ones
+    if (total > 8) o += `<text class="bb-num name" x="${(l + r) / 2}" y="${(t + bt) / 2 + 3.5}" text-anchor="middle">${esc(name)}</text>`;
     this.parts.push(`<rect x="${l}" y="${t}" width="${r - l}" height="${bt - t}" rx="3" fill="#23252b" stroke="#0e0f12"/><path d="M${l},${(t + bt) / 2 - 5} a5,5 0 0 1 0,10" fill="#4a4e58"/>` + o);
-    if (name) this.label(r + 8, (t + bt) / 2 + 4, name, "start");
+    if (name && total === 8) this.label(r + 8, (t + bt) / 2 + 4, name, "start");
+    return this;
+  };
+  // jumper that runs along the free strip between two rows (lane = its y)
+  B.jump = function (h1, h2, color, lane) { return this.route(h1, h2, color, [[this.hole(h1)[0], lane], [this.hole(h2)[0], lane]]); };
+  // slide switch: three legs in row f, the middle one is the output
+  B.slide = function (col, name) {
+    const l = x(col), r = x(col + 2), cy = Y.f;
+    this.rec("slide", name, { l: "f" + col, c: "f" + (col + 1), r: "f" + (col + 2) });
+    this.parts.push(`<rect x="${l - 8}" y="${cy - 14}" width="${r - l + 16}" height="22" rx="3" fill="#9aa0ab" stroke="#4a4e58"/><rect x="${l - 1}" y="${cy - 10}" width="24" height="9" rx="2" fill="#23252b"/>` +
+      [0, 1, 2].map((k) => `<circle class="bb-pin" cx="${x(col + k)}" cy="${cy + 4}" r="2"/>`).join(""));
+    return this.label(x(col + 1), cy - 22, name);
+  };
+  // 8-way DIP switch across the gap: switch k joins the two holes of its own column
+  B.dip = function (col) {
+    const l = x(col) - 9, r = x(col + 7) + 9, t = Y.e + 4, bt = Y.f - 4;
+    let o = "";
+    for (let k = 0; k < 8; k++) {
+      this.rec("switch", "sw" + (k + 1), { t: "e" + (col + k), b: "f" + (col + k) });
+      o += `<circle class="bb-pin" cx="${x(col + k)}" cy="${Y.e}" r="2.8"/><circle class="bb-pin" cx="${x(col + k)}" cy="${Y.f}" r="2.8"/><rect x="${x(col + k) - 4}" y="${t + 5}" width="8" height="16" rx="1.5" fill="#7d1f18"/><rect x="${x(col + k) - 3}" y="${t + 13}" width="6" height="7" fill="#fff"/><text class="bb-num" x="${x(col + k)}" y="${bt - 4}" text-anchor="middle">${k + 1}</text>`;
+    }
+    this.parts.push(`<rect x="${l}" y="${t}" width="${r - l}" height="${bt - t}" rx="3" fill="#c23a2f" stroke="#7d1f18"/>` + o);
+    return this;
+  };
+  // seven-segment display: top and bottom are the five legs on each side, left to right
+  B.seg7 = function (col, top, bottom) {
+    const l = x(col) - 10, w = x(col + 4) - x(col) + 20, t = Y.e - 9, h = Y.f - Y.e + 18, cx = l + w / 2, cy = t + h / 2, legs = {};
+    top.forEach((k, i) => (legs["t_" + k] = "e" + (col + i)));
+    bottom.forEach((k, i) => (legs["b_" + k] = "f" + (col + i)));
+    this.rec("seg7", "", legs);
+    const lt = (k, i, yy) => `<text class="bb-num big" x="${x(col + i)}" y="${yy}" text-anchor="middle">${k}</text>`;
+    this.parts.push(`<rect x="${l}" y="${t}" width="${w}" height="${h}" rx="4" fill="#23252b" stroke="#0e0f12"/>` +
+      `<path d="M${cx - 7},${cy - 14} h14 M${cx + 8},${cy - 13} v12 M${cx + 8},${cy + 1} v12 M${cx - 7},${cy + 14} h14 M${cx - 8},${cy + 1} v12 M${cx - 8},${cy - 13} v12 M${cx - 7},${cy} h14" stroke="#e5484d" stroke-width="3" stroke-linecap="round" fill="none"/>` +
+      top.map((k, i) => lt(k, i, t + 12)).join("") + bottom.map((k, i) => lt(k, i, t + h - 5)).join(""));
+    return this;
+  };
+  // signal source drawn to the right of the board, for circuits that also need the battery
+  B.genR = function (hSig, l1, l2) {
+    const p = this.hole(hSig), n = this.hole("-" + this.cols), L = x(this.cols) + 52;
+    this.side = 84;
+    this.rec("gen", l1, { sig: hSig, gnd: "-" + this.cols });
+    this.wires.push(`<polyline class="bb-wire" stroke="#d7372f" points="${L + 4},${Math.max(p[1], 172)} ${L - 12},${Math.max(p[1], 172)} ${L - 12},${p[1]} ${p.join(",")}"/><circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#d7372f"/>` +
+      `<polyline class="bb-wire" stroke="#1d1f24" points="${L + 33},164 ${L + 33},${n[1]} ${n.join(",")}"/><circle cx="${n[0]}" cy="${n[1]}" r="3.6" fill="#1d1f24"/>`);
+    this.parts.push(`<rect x="${L}" y="160" width="66" height="84" rx="6" fill="#1f3f5c" stroke="#0f2233"/><path d="M${L + 12},206 v-14 h14 v14 h14 v-14 h14 v14" fill="none" stroke="#f2b632" stroke-width="2.2" stroke-linejoin="round"/>` +
+      `<text class="bb-bat w s" x="${L + 33}" y="178" text-anchor="middle">gnd</text><text class="bb-bat w s" x="${L + 33}" y="222" text-anchor="middle">${esc(l1)}</text><text class="bb-bat w s" x="${L + 33}" y="234" text-anchor="middle">${esc(l2 || "")}</text>`);
     return this;
   };
   // signal generator in place of the battery: output lead to a hole, ground lead to the − rail
   B.gen = function (hSig, text) {
+    this.rec("gen", "", { sig: hSig, gnd: "-1" });
     const p = this.hole(hSig), n = this.hole("-1");
     this.wires.push(
       `<polyline class="bb-wire" stroke="#d7372f" points="56,170 56,${p[1]} ${p[0]},${p[1]}"/><circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#d7372f"/>` +
@@ -137,6 +199,7 @@
   };
   // diode: first hole is the anode; the pale stripe marks the cathode
   B.diode = function (hA, hK, text, o) {
+    this.rec("diode", text, { A: hA, K: hK });
     o = o || {};
     const a = this.hole(hA), k = this.hole(hK), mx = (a[0] + k[0]) / 2, my = (a[1] + k[1]) / 2;
     const ang = (Math.atan2(k[1] - a[1], k[0] - a[0]) * 180) / Math.PI;
@@ -146,6 +209,7 @@
   };
   // potentiometer: three legs in one row, in columns col, col + 1 (the wiper) and col + 2
   B.pot = function (row, col, text, o) {
+    this.rec("pot", text, { l: row + col, w: row + (col + 1), r: row + (col + 2) });
     o = o || {};
     const l = x(col), r = x(col + 2), cy = Y[row];
     this.parts.push(`<rect x="${l - 9}" y="${cy - 14}" width="${r - l + 18}" height="28" rx="4" fill="#2f6fd0" stroke="#173a73"/><circle cx="${x(col + 1)}" cy="${cy - 2}" r="8" fill="#e8ecf4" stroke="#173a73"/><path d="M${x(col + 1) - 5},${cy - 5} L${x(col + 1) + 5},${cy + 1}" stroke="#173a73" stroke-width="2" stroke-linecap="round"/>` +
@@ -156,6 +220,7 @@
   // transistor: three legs side by side in one row, starting at column col.
   // letters names the legs left to right, e.g. "CBE" or "SGD"
   B.tr = function (row, col, letters, name, o) {
+    this.rec("tr", name, Object.fromEntries(letters.split("").map((c, k) => [c, row + (col + k)])));
     o = o || {};
     const l = x(col) - 10, r = x(col + 2) + 10, cy = Y[row];
     this.parts.push(`<path d="M${l},${cy + 9} V${cy - 3} a8,8 0 0 1 8,-8 H${r - 8} a8,8 0 0 1 8,8 V${cy + 9} Z" fill="${o.p ? "#3a2f55" : "#22242a"}" stroke="#0e0f12"/>` +
@@ -164,6 +229,7 @@
     return this;
   };
   B.battery = function (name) {
+    this.rec("supply", "", { pos: "+1", neg: "-1" });
     const p = this.hole("+1"), n = this.hole("-1");
     this.wires.push(
       `<polyline class="bb-wire" stroke="#d7372f" points="30,160 30,${p[1]} ${p[0]},${p[1]}"/><circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#d7372f"/>` +
@@ -176,15 +242,16 @@
     return this;
   };
   B.svg = function (title) {
+    const COLS = this.cols, B0 = x(COLS) + 26, W = B0 + 10 + this.side;
     const cols = Array.from({ length: COLS }, (_, i) => i + 1);
     const holes = (row) => cols.map((c) => `<circle cx="${x(c)}" cy="${Y[row]}" r="2.3"/>`).join("");
     const rail = (yy, cls) => `<path class="bb-rail ${cls}" d="M${x(1) - 8},${yy} H${x(COLS) + 8}"/>`;
-    return `<svg class="bbv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Breadboard layout for ${esc(title)}" style="max-width:${Math.round(W * 1.25)}px">` +
-      `<rect class="bb-body" x="88" y="10" width="${W - 98}" height="${H - 20}" rx="10"/>` +
-      `<rect class="bb-gap" x="88" y="${Y.e + 16}" width="${W - 98}" height="${Y.f - Y.e - 32}"/>` +
+    return `<svg class="bbv" viewBox="0 0 ${W} ${H}" role="img" aria-label="Breadboard layout for ${esc(title)}" style="max-width:${Math.round(W * 1.25)}px${COLS > 22 ? ";min-width:" + Math.round(W * 0.8) + "px" : ""}">` +
+      `<rect class="bb-body" x="88" y="10" width="${B0 - 88}" height="${H - 20}" rx="10"/>` +
+      `<rect class="bb-gap" x="88" y="${Y.e + 16}" width="${B0 - 88}" height="${Y.f - Y.e - 32}"/>` +
       rail(Y["+"] - 10, "plus") + rail(Y["-"] + 10, "minus") + rail(Y["+b"] - 10, "plus") + rail(Y["-b"] + 10, "minus") +
       `<g class="bb-holes">${Object.keys(Y).map(holes).join("")}</g>` +
-      [1, 5, 10, 15, 20].map((c) => `<text class="bb-idx" x="${x(c)}" y="${Y.a - 11}" text-anchor="middle">${c}</text>`).join("") +
+      cols.filter((c) => c === 1 || c % 5 === 0).map((c) => `<text class="bb-idx" x="${x(c)}" y="${Y.a - 11}" text-anchor="middle">${c}</text>`).join("") +
       "abcdefghij".split("").map((r) => `<text class="bb-idx" x="${x(1) - 13}" y="${Y[r] + 3.5}" text-anchor="middle">${r}</text>`).join("") +
       `<text class="bb-idx sign" x="${x(COLS) + 16}" y="${Y["+"] + 4}" text-anchor="middle">+</text><text class="bb-idx sign" x="${x(COLS) + 16}" y="${Y["-"] + 4}" text-anchor="middle">−</text>` +
       this.wires.join("") + this.parts.join("") + this.labels.join("") + `</svg>`;
@@ -193,7 +260,98 @@
 
   const RED = "#e5484d", GREEN = "#3fb96b", RW = "#d7372f", BK = "#1d1f24";
 
+  const YW = "#e0a800", GN = "#2e9e4f", BL = "#2f6fd0", PU = "#8a4fbf", YEL = "#f2c230";
+  // output column -> resistor -> LED -> lower − rail, on rows i and j
+  const ledOut = (b, col, color, text, ohms) => b.res("j" + col, "j" + (col + 3), "", ohms).led("i" + (col + 3), "i" + (col + 5), color, text, { dy: -14 }).wire("j" + (col + 5), "-" + (col + 5) + "b", BK);
+  // slide-switch input: + on the left leg, 10 kΩ pull-down on the middle one
+  const input = (b, col, name) => b.slide(col, name).wire("j" + col, "+" + col + "b", RW).res("j" + (col + 1), "-" + (col + 1) + "b", "10 kΩ", 10000, { dx: 11, dy: 6 });
+  const power = (b, col, pins) => b.wire("a" + col, "+" + col, RW).wire("j" + (col + pins / 2 - 1), "-" + (col + pins / 2 - 1) + "b", BK);
+  const links = (b) => b.wire("-" + (b.cols - 1), "-" + (b.cols - 1) + "b", BK).wire("+" + b.cols, "+" + b.cols + "b", RW);
+
   window.BOARDS = {
+    "logic-gates": (b) => {
+      b.size(28).battery("5 V"); links(b);
+      b.chip(12, "74HC08", 14); power(b, 12, 14);
+      b.button(2, "A").wire("a2", "+2", RW).res("i4", "-4b", "10 kΩ", 10000, { dx: 10, dy: 2 });
+      b.button(7, "B").wire("a7", "+7", RW).res("i9", "-9b", "10 kΩ", 10000, { dx: 10, dy: 2 });
+      b.jump("h4", "h12", BL, 266).jump("g9", "g13", GN, 246);
+      b.jump("i14", "i20", YW, 286);
+      ledOut(b, 20, GREEN, "Y", 330);
+      b.label(x(21) + 10, Y.j + 20, "330 Ω");
+    },
+    "sr-latch": (b) => {
+      b.size(31).battery("5 V"); links(b);
+      b.chip(12, "74HC00", 14); power(b, 12, 14);
+      b.button(2, "SET").wire("a2", "-2", BK).res("i4", "+4b", "10 kΩ", 10000, { dx: -12, anchor: "end" });
+      b.button(27, "RESET").wire("a29", "-29", BK).res("i27", "+27b", "10 kΩ", 10000, { dx: 12 });
+      b.jump("g4", "g12", BL, 226).jump("g27", "g16", GN, 246);
+      b.wire("g14", "g15", YW).jump("h17", "h13", PU, 266);                                     // cross-coupling
+      b.jump("i14", "i10", YW, 286).jump("i17", "i20", PU, 286);
+      b.res("j10", "j7", "", 330).led("i7", "i5", GREEN, "Q", { dy: -14 }).wire("j5", "-5b", BK);
+      ledOut(b, 20, RED, "Q′", 330);
+      b.label(x(8) + 10, Y.j + 20, "330 Ω").label(x(21) + 10, Y.j + 20, "330 Ω");
+    },
+    "half-adder": (b) => {
+      b.size(36).battery("5 V"); links(b);
+      input(b, 1, "A"); input(b, 5, "B");
+      b.chip(9, "74HC86 (XOR)", 14); power(b, 9, 14);
+      b.chip(22, "74HC08 (AND)", 14); power(b, 22, 14);
+      b.jump("h2", "h9", BL, 266).jump("g9", "g22", BL, 226);                                    // A
+      b.jump("g6", "g10", GN, 246).jump("h10", "h23", GN, 246);                                  // B
+      b.jump("i11", "i16", YW, 286).jump("i24", "i29", YW, 286);
+      ledOut(b, 16, GREEN, "SUM", 470); ledOut(b, 29, RED, "CARRY", 470);
+      b.label(x(17) + 10, Y.j + 20, "470 Ω").label(x(30) + 10, Y.j + 20, "470 Ω");
+    },
+    "multiplexer": (b) => {
+      b.size(46).battery("5 V"); links(b);
+      input(b, 1, "A"); input(b, 5, "B"); input(b, 9, "S");
+      b.chip(13, "74HC04 (NOT)", 14); power(b, 13, 14);
+      b.chip(22, "74HC08 (AND)", 14); power(b, 22, 14);
+      b.chip(31, "74HC32 (OR)", 14); power(b, 31, 14);
+      b.jump("h2", "h22", BL, 266).jump("i6", "i25", GN, 286);                                   // A and B to their doors
+      b.jump("g10", "g13", PU, 246).jump("h13", "h26", PU, 246);                                 // S
+      b.jump("g14", "g23", "#e07b1f", 226);                                                      // NOT S
+      b.jump("g24", "g31", YW, 226).jump("g27", "g32", YW, 246).jump("i33", "i39", YW, 286);
+      ledOut(b, 39, GREEN, "Y", 470);
+      b.label(x(40) + 10, Y.j + 20, "470 Ω");
+    },
+    "d-flip-flop": (b) => {
+      b.size(33).battery("5 V");
+      b.wire("+2", "+2b", RW).wire("-3", "-3b", BK);
+      b.chip(5, "74HC04 (NOT)", 14); power(b, 5, 14);
+      b.chip(14, "74HC273", 20); power(b, 14, 20);
+      b.wire("j14", "+14b", RW);                                                                 // reset held high
+      b.jump("g15", "g5", YW, 226).jump("g6", "g16", "#e07b1f", 246);                            // Q -> NOT -> D
+      b.jump("i15", "i25", YW, 286);
+      ledOut(b, 25, GREEN, "Q", 470);
+      b.genR("a32", "clock", "2 Hz").jump("d32", "d23", PU, 162);
+      b.res("b32", "b29", "", 470).led("c29", "c27", RED, "CLK").wire("a27", "-27", BK);
+      b.label(x(26) + 10, Y.j + 20, "470 Ω").label(x(30) + 10, Y.a + 4, "470 Ω");
+    },
+    "binary-counter": (b) => {
+      b.size(31).battery("5 V");
+      b.wire("+2", "+2b", RW).wire("-3", "-3b", BK);
+      b.chip(20, "74HC161", 16); power(b, 20, 16);
+      b.wire("j20", "+20b", RW).wire("j26", "+26b", RW).wire("a26", "+26", RW).wire("a27", "+27", RW);   // CLR, ENP, ENT, LOAD
+      b.genR("g30", "555 blinker", "pin 3").jump("h30", "h21", PU, 266);
+      b.jump("d22", "d19", YW, 162).jump("c23", "c15", YW, 142).jump("b24", "b11", YW, 122).jump("a25", "a7", YW, 102);
+      [[19, "QA = 1", GREEN], [15, "QB = 2", GREEN], [11, "QC = 4", YEL], [7, "QD = 8", RED]].forEach(([c, t, col]) => {
+        b.res("e" + c, "e" + (c - 3), "", 330).led("a" + (c - 3), "-" + (c - 3), col, "", { px: -11, py: 0 });
+        b.label(x(c) - 30, Y.e + 24, t);
+      });
+      b.label(x(5), Y.h, "All four resistors are 330 Ω.", "start");
+    },
+    "seven-segment": (b) => {
+      b.battery("5 V"); links(b);
+      b.seg7(4, ["g", "f", "−", "a", "b"], ["e", "d", "−", "c", "."]);
+      b.dip(12);
+      b.wire("a6", "-6", BK).wire("j6", "-6b", BK);
+      b.res("a7", "a12", "", 330).res("b8", "b13", "", 330).res("c5", "c17", "", 330).res("d4", "d18", "", 330);
+      b.res("g7", "g14", "", 330).res("h5", "h15", "", 330).res("i4", "i16", "", 330);
+      [14, 15, 16].forEach((c) => b.wire("a" + c, "+" + c, RW));
+      [12, 13, 17, 18].forEach((c) => b.wire("j" + c, "+" + c + "b", RW));
+      b.label(x(7), Y.j + 4, "7 × 330 Ω", "start");
+    },
     "led-resistor": (b) => {
       b.battery();
       b.res("+5", "c5", "R1 470 Ω", 470);

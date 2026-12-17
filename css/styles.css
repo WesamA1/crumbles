@@ -541,6 +541,8 @@ div.quiz { border: 0; padding: 0; }
 /* breadboard view */
 .view-bar { display: flex; gap: 6px; margin-bottom: 10px; }
 .board:not(.show-bb) > .bb-view { display: none; }
+.bb-scroll { overflow-x: auto; }
+.bb-hint { font-weight: 600; }
 .board.show-bb > .flow-bar, .board.show-bb > .sch, .board.show-bb > figcaption { display: none; }
 .bbv { display: block; width: 100%; min-width: 420px; height: auto; margin: 0 auto; }
 .bbv .bb-body { fill: #f4f1e6; stroke: #b7b39f; }
@@ -565,6 +567,8 @@ div.quiz { border: 0; padding: 0; }
 /* Printed project sheet: schematic and steps on paper, nothing interactive. */
 @media print {
   @page { margin: 14mm; }
+  .bbv { min-width: 0 !important; }
+  .bb-hint { display: none; }
   html { font-size: 11pt; }
   body { background: #fff; }
   .site-head, .site-foot, .crumbs, .unit-strip, .flow-bar, .pager, .done-wrap, .print-btn, .copy, #step-reset, #step-count, .p-after, .p-head .flow { display: none !important; }
