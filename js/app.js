@@ -253,6 +253,7 @@
       bb = `<div class="bb-scroll"${wide ? ' tabindex="0" role="region" aria-label="Breadboard layout, scrolls sideways"' : ""}>${b.svg(p.title)}</div>`;
       bbNote = (wide ? `<span class="bb-hint">Scroll sideways to see the whole board.</span> ` : "") + "One way to lay it out.";
       if (b.net.some((q) => q.kind === "tr")) bbNote += " Transistor leg order differs between parts: follow the letters on the body and check your part in CRUMB.";
+      if (b.net.some((q) => q.kind === "nano")) bbNote += " The + rail carries 9 V here, so only VIN connects to it. Anything that needs 5 V takes it from the Nano's 5V pin.";
       if (b.net.some((q) => q.kind === "seg7")) bbNote += " Display pin order differs between parts: follow the letters and check yours in CRUMB.";
     }
     const figure = sch

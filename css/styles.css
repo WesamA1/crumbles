@@ -562,6 +562,9 @@ div.quiz { border: 0; padding: 0; }
 .bbv .bb-bat.s { font-size: 9.5px; font-weight: 600; }
 .bbv .bb-num { font: 600 7.5px var(--ui); fill: #c9ccd3; }
 .bbv .bb-num.big { font-size: 9.5px; fill: #fff; }
+.bbv .bb-num.pin { fill: #fff; }
+.bbv .bb-num.usb { fill: #23252b; }
+.bbv .bb-num.nano { font-size: 12px; fill: #fff; }
 .bb-cap { color: var(--pad-note); font: .88rem/1.4 var(--ui); margin: 10px 0 0; }
 
 /* Printed project sheet: schematic and steps on paper, nothing interactive. */

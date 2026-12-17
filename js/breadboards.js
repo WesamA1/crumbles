@@ -228,6 +228,26 @@
     if (name) this.label(x(col + 1), cy - 16, name);
     return this;
   };
+  // Arduino Nano across the gap, USB to the right, legs in rows c and g (0.6 inch apart, as on the real
+  // board). NANO lists its pins left to right; nanoPin gives the column of one of them.
+  const NANO = {
+    top: ["VIN", "GND", "RST", "5V", "A7", "A6", "A5", "A4", "A3", "A2", "A1", "A0", "REF", "3V3", "D13"],
+    bottom: ["TX", "RX", "RST", "GND", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12"],
+  };
+  B.nano = function (col) {
+    const l = x(col) - 10, r = x(col + 14) + 10, t = Y.c - 7, bt = Y.g + 7, cy = (t + bt) / 2, legs = {};
+    let o = "";
+    [["top", "c", t + 22], ["bottom", "g", bt - 16]].forEach(([side, row, ty]) => NANO[side].forEach((k, i) => {
+      legs[side[0] + "_" + k] = row + (col + i);
+      o += `<circle cx="${x(col + i)}" cy="${Y[row]}" r="4" fill="#e0b64a"/><circle cx="${x(col + i)}" cy="${Y[row]}" r="2" fill="#4a4e58"/><text class="bb-num pin" x="${x(col + i)}" y="${ty}" text-anchor="middle">${k}</text>`;
+    }));
+    this.rec("nano", "Nano", legs);
+    this.parts.push(`<rect x="${l}" y="${t}" width="${r - l}" height="${bt - t}" rx="4" fill="#0f5c6e" stroke="#07323d"/>` +
+      `<rect x="${r - 24}" y="${cy - 15}" width="36" height="30" rx="2" fill="#b9bec8" stroke="#5d626d"/><text class="bb-num usb" x="${r - 6}" y="${cy + 3}" text-anchor="middle">USB</text>` +
+      `<rect x="${x(col + 3) - 14}" y="${cy - 14}" width="28" height="28" rx="2" fill="#1d1f24" stroke="#07323d"/>` +
+      `<text class="bb-num nano" x="${x(col + 8)}" y="${cy + 4}" text-anchor="middle">Arduino Nano</text>` + o);
+    return this;
+  };
   B.battery = function (name) {
     this.rec("supply", "", { pos: "+1", neg: "-1" });
     const p = this.hole("+1"), n = this.hole("-1");
@@ -268,7 +288,34 @@
   const power = (b, col, pins) => b.wire("a" + col, "+" + col, RW).wire("j" + (col + pins / 2 - 1), "-" + (col + pins / 2 - 1) + "b", BK);
   const links = (b) => b.wire("-" + (b.cols - 1), "-" + (b.cols - 1) + "b", BK).wire("+" + b.cols, "+" + b.cols + "b", RW);
 
+  // Nano in columns 3 to 17, powered from the rails: VIN is column 3, GND column 4
+  const nano = (b) => b.size(30).battery("9 V").nano(3).wire("a3", "+3", RW).wire("a4", "-4", BK);
+  // resistor up across the gap, then the LED to the top − rail
+  const ledUp = (b, col, color, text) => b.res("f" + col, "c" + col, "220 Ω", 220).led("a" + col, "-" + col, color, "", { px: -11, py: 0 }).label(x(col) + 14, Y.a - 14, text, "start");
+
   window.BOARDS = {
+    "arduino-traffic-light": (b) => {
+      nano(b);
+      b.jump("h9", "h20", GN, 266).jump("i8", "i24", YW, 286).jump("j7", "j28", RW, 310);        // D4, D3, D2
+      ledUp(b, 20, GREEN, "green"); ledUp(b, 24, YEL, "yellow"); ledUp(b, 28, RED, "red");
+    },
+    "arduino-button": (b) => {
+      nano(b);
+      b.wire("-29", "-29b", BK);
+      b.button(20, "S1");
+      b.jump("b6", "b20", "#e07b1f", 102);                                                       // 5V pin to the button
+      b.jump("i7", "i22", BL, 286).res("j22", "-22b", "10 kΩ", 10000, { dx: 12, dy: 6 });        // button to D2
+      b.jump("h13", "h25", GN, 266);
+      ledUp(b, 25, "#3b82f6", "LED");
+    },
+    "arduino-analog": (b) => {
+      nano(b);
+      b.pot("d", 20, "10 kΩ pot", { dy: 28 });
+      b.jump("a6", "a20", "#e07b1f", 102).jump("b14", "b21", BL, 121).wire("a22", "-22", BK);     // 5V, A0, ground
+      b.jump("h14", "h26", GN, 266);
+      ledUp(b, 26, YEL, "LED");
+      b.label(x(26) + 8, Y.i + 4, "scope here", "start");
+    },
     "logic-gates": (b) => {
       b.size(28).battery("5 V"); links(b);
       b.chip(12, "74HC08", 14); power(b, 12, 14);
