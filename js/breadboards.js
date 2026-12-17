@@ -172,13 +172,13 @@
     return this;
   };
   // signal source drawn to the right of the board, for circuits that also need the battery
-  B.genR = function (hSig, l1, l2) {
+  B.genR = function (hSig, l1, l2, sine) {
     const p = this.hole(hSig), n = this.hole("-" + this.cols), L = x(this.cols) + 52;
     this.side = 84;
     this.rec("gen", l1, { sig: hSig, gnd: "-" + this.cols });
     this.wires.push(`<polyline class="bb-wire" stroke="#d7372f" points="${L + 4},${Math.max(p[1], 172)} ${L - 12},${Math.max(p[1], 172)} ${L - 12},${p[1]} ${p.join(",")}"/><circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#d7372f"/>` +
       `<polyline class="bb-wire" stroke="#1d1f24" points="${L + 33},164 ${L + 33},${n[1]} ${n.join(",")}"/><circle cx="${n[0]}" cy="${n[1]}" r="3.6" fill="#1d1f24"/>`);
-    this.parts.push(`<rect x="${L}" y="160" width="66" height="84" rx="6" fill="#1f3f5c" stroke="#0f2233"/><path d="M${L + 12},206 v-14 h14 v14 h14 v-14 h14 v14" fill="none" stroke="#f2b632" stroke-width="2.2" stroke-linejoin="round"/>` +
+    this.parts.push(`<rect x="${L}" y="160" width="66" height="84" rx="6" fill="#1f3f5c" stroke="#0f2233"/><path d="${sine ? `M${L + 12},200 q7,-22 14,0 t14,0 t14,0` : `M${L + 12},206 v-14 h14 v14 h14 v-14 h14 v14`}" fill="none" stroke="#f2b632" stroke-width="2.2" stroke-linejoin="round"/>` +
       `<text class="bb-bat w s" x="${L + 33}" y="178" text-anchor="middle">gnd</text><text class="bb-bat w s" x="${L + 33}" y="222" text-anchor="middle">${esc(l1)}</text><text class="bb-bat w s" x="${L + 33}" y="234" text-anchor="middle">${esc(l2 || "")}</text>`);
     return this;
   };
@@ -294,6 +294,24 @@
   const ledUp = (b, col, color, text) => b.res("f" + col, "c" + col, "220 Ω", 220).led("a" + col, "-" + col, color, "", { px: -11, py: 0 }).label(x(col) + 14, Y.a - 14, text, "start");
 
   window.BOARDS = {
+    "what-is-a-signal": (b) => {
+      b.battery();
+      b.wire("-2", "-2b", BK).wire("a5", "+5", RW);
+      b.button(5, "S1");
+      b.res("j7", "-7b", "1 kΩ", 1000, { dx: 12, dy: 6 });
+      b.note("h7", "CH1", 12, 4, "start");
+      b.genR("a20", "sine", "1 Hz, 5 V", true);
+      b.res("c20", "c16", "1 kΩ", 1000, { dx: 0, dy: 20, anchor: "middle" });
+      b.wire("a16", "-16", BK);
+      b.note("e20", "CH2", 0, 22);
+    },
+    "analog-vs-digital": (b) => {
+      b.battery(); links(b);
+      b.pot("c", 4, "10 kΩ pot", { dx: 26, dy: -19 });
+      b.wire("a4", "+4", RW).wire("a6", "-6", BK);
+      input(b, 13, "S1");
+      b.note("e5", "CH1: analog", 0, 22).note("h14", "CH2: digital", 12, 4, "start");
+    },
     "arduino-traffic-light": (b) => {
       nano(b);
       b.jump("h9", "h20", GN, 266).jump("i8", "i24", YW, 286).jump("j7", "j28", RW, 310);        // D4, D3, D2

@@ -560,6 +560,8 @@ div.quiz { border: 0; padding: 0; }
 .bbv .bb-bat { font: 700 12px var(--ui); fill: #1a1200; }
 .bbv .bb-bat.w { fill: #fff; font-size: 14px; }
 .bbv .bb-bat.s { font-size: 9.5px; font-weight: 600; }
+/* black leads run off the board onto the navy panel: a pale edge keeps them visible there */
+.bbv polyline.bb-wire[stroke="#1d1f24"] { filter: drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff); }
 .bbv .bb-num { font: 600 7.5px var(--ui); fill: #c9ccd3; }
 .bbv .bb-num.big { font-size: 9.5px; fill: #fff; }
 .bbv .bb-num.pin { fill: #fff; }
